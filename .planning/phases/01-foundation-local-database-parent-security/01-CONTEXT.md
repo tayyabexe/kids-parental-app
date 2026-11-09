@@ -64,3 +64,4 @@ Phase 1 establishes the foundational architecture for **Kids Cartoon Hub**. It s
 - **Biometric Unlock (Fingerprint / Face ID)**: Deferred to v2. Budget Infinix/Tecno phones frequently have unreliable or manufacturer-fragmented biometric APIs; a clean 4-digit PIN ensures 100% universal reliability.
 - **Cloud Backup & Sync**: Strictly out of scope per non-negotiable offline-only specification.
 - **Custom ML Recommendation Model**: The interface abstraction and database schema are created in Phase 1, but machine learning models are deferred to future milestones.
+

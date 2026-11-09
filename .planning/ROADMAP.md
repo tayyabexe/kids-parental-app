@@ -26,7 +26,7 @@
   3. Parent authentication gate protects configuration screens with rate-limiting lockouts after repeated incorrect attempts.
   4. Typed SQLite database (Drift) is operational, holding initial tables for Videos, Categories, History, and Settings in app-private storage.
   5. Recommendation abstraction interfaces and data models are defined ready for rule-based ranking.
-**Plans**: TBD
+**Plans**: 01-01, 01-02, 01-03
 **UI hint**: yes
 
 ### Phase 2: Background Download Engine & Content Management
@@ -88,7 +88,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |---|---|---|---|
-| 1. Foundation, Local Database & Parent Security | 0/0 | Not started | - |
+| 1. Foundation, Local Database & Parent Security | 0/3 | Ready to execute | - |
 | 2. Background Download Engine & Content Management | 0/0 | Not started | - |
 | 3. Native Video Player & Audio Volume Capping | 0/0 | Not started | - |
 | 4. Kids Streaming Dashboard & Local Discovery | 0/0 | Not started | - |
