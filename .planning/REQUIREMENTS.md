@@ -211,3 +211,4 @@
 | REST-02 | Phase 5 | Session Timer & Device Kiosk Modes | Pending |
 | REST-03 | Phase 5 | Session Timer & Device Kiosk Modes | Pending |
 | REST-04 | Phase 5 | Session Timer & Device Kiosk Modes | Pending |
+
