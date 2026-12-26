@@ -36,8 +36,12 @@ class ParentSessionNotifier extends Notifier<ParentSession>
     final binding = WidgetsBinding.instance;
     binding.addObserver(this);
     ref.onDispose(() => binding.removeObserver(this));
-    ref.listen<AsyncValue<SessionState>>(sessionStateProvider, (_, next) {
-      if (next.valueOrNull is SessionActive) lock();
+    // Lock only when a session *starts* (transition into SessionActive),
+    // not on every 1s tick, so a parent who just entered the PIN on the
+    // kids exit screen is not asked for it again.
+    ref.listen<AsyncValue<SessionState>>(sessionStateProvider, (prev, next) {
+      final wasActive = prev?.valueOrNull is SessionActive;
+      if (!wasActive && next.valueOrNull is SessionActive) lock();
     });
     return ParentSession.locked;
   }

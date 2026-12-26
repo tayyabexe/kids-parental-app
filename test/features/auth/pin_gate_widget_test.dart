@@ -1,7 +1,5 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kids_cartoon_hub/core/services/fakes/fake_overrides.dart';
 import 'package:kids_cartoon_hub/core/services/fakes/in_memory_secure_storage.dart';
 import 'package:kids_cartoon_hub/core/services/services.dart';
 import 'package:kids_cartoon_hub/core/theme/hub_theme.dart';

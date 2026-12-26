@@ -20,7 +20,7 @@ void main() {
   test('defaults and round trip', () async {
     final s = await svc.get();
     expect(s.maxVolumePercent, 50);
-    expect(s.autoplayNext, isTrue);
+    expect(s.autoplayNext, isFalse);
     expect(s.sessionPresetsMinutes, [30]);
     final n = await svc.update((s) => s.copyWith(
         maxVolumePercent: 40, autoplayNext: false, kioskLevel: KioskLevel.lockTask));

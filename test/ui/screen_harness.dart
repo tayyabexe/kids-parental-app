@@ -7,7 +7,6 @@ import 'package:kids_cartoon_hub/core/services/fakes/fake_backend.dart';
 import 'package:kids_cartoon_hub/core/services/fakes/fake_overrides.dart';
 import 'package:kids_cartoon_hub/core/services/fakes/in_memory_secure_storage.dart';
 import 'package:kids_cartoon_hub/core/services/services.dart';
-import 'package:kids_cartoon_hub/features/auth/data/parent_security_service.dart'
     show WallSecurityClock;
 import 'package:kids_cartoon_hub/core/theme/parent_theme.dart';
 import 'package:kids_cartoon_hub/features/player/presentation/player_engine.dart';

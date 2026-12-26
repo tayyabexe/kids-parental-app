@@ -114,7 +114,7 @@ class ParentSettings {
   const ParentSettings({
     this.defaultSessionMinutes = 30,
     this.maxVolumePercent = 50,
-    this.autoplayNext = true,
+    this.autoplayNext = false,
     this.kioskLevel = KioskLevel.standard,
     this.sessionPresetsMinutes = const [30],
     this.schedule = const KidsSchedule(),

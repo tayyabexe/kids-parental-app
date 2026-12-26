@@ -89,6 +89,8 @@ class AppDatabase extends _$AppDatabase {
               sessionDurationMinutes: const Value(60),
               maxVolumePercent: const Value(50),
               level2KioskEnabled: const Value(false),
+              // Autoplay-next off by default (see docs/UX_RESEARCH.md).
+              autoplayNext: const Value(false),
             ),
           );
           await _seedDefaultProfile();
@@ -105,6 +107,9 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(videos, videos.contentHash);
             await m.addColumn(playbackHistory, playbackHistory.profileId);
             await m.addColumn(parentSettingsTable, parentSettingsTable.autoplayNext);
+            // Autoplay-next off by default (see docs/UX_RESEARCH.md).
+            await customStatement(
+                'UPDATE parent_settings_table SET autoplay_next = 0');
             await m.addColumn(
                 parentSettingsTable, parentSettingsTable.sessionPresetsJson);
             await m.addColumn(parentSettingsTable, parentSettingsTable.scheduleJson);

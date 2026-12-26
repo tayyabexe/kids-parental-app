@@ -46,7 +46,7 @@ void main() {
 
     final settings = await db.select(db.parentSettingsTable).getSingle();
     expect(settings.maxVolumePercent, 35);
-    expect(settings.autoplayNext, isTrue);
+    expect(settings.autoplayNext, isFalse);
     expect(settings.sessionPresetsJson, '[30]');
 
     final profiles = await db.select(db.childProfiles).get();
