@@ -14,15 +14,18 @@ import 'catalog_service.dart';
 import 'content_service.dart';
 import 'download_service.dart';
 import 'fakes/fake_backend.dart';
-import 'fakes/fake_services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../features/auth/data/parent_security_service.dart';
+import 'impl/billing_service_impl.dart';
 import 'impl/catalog_service_impl.dart';
 import 'impl/content_service_impl.dart';
 import 'impl/kiosk_service_impl.dart';
 import 'impl/playback_service_impl.dart';
+import 'impl/profiles_service_impl.dart';
+import 'impl/reports_service_impl.dart';
 import 'impl/session_service_impl.dart';
+import 'impl/store_gateway.dart';
 import 'impl/download_engine.dart';
 import 'impl/download_service_impl.dart';
 import 'impl/media_picker.dart';
@@ -55,8 +58,8 @@ import 'settings_service.dart';
 final nativeBridgeProvider =
     Provider<NativeBridge>((ref) => MethodChannelNativeBridge());
 
-/// Shared state for the in-memory fakes. Only used while a real
-/// implementation is not wired yet, and by `fakeServiceOverrides()`.
+/// Shared state for the in-memory fakes, used by `fakeServiceOverrides()`
+/// (tests, component gallery). Production providers never read it.
 final fakeBackendProvider = Provider<FakeBackend>((ref) {
   final b = FakeBackend();
   ref.onDispose(b.dispose);
@@ -75,7 +78,7 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) => ref.watch(databasePro
 
 final settingsServiceProvider = Provider<SettingsService>((ref) =>
     SettingsServiceImpl(
-        ref.watch(appDatabaseProvider), () => ref.read(isPremiumProvider)));
+        ref.watch(appDatabaseProvider), () => ref.read(billingServiceProvider).current.isPremium));
 
 /// Background download engine (background_downloader). Override in tests.
 final downloadEngineProvider =
@@ -89,7 +92,7 @@ final _contentImplProvider = Provider<ContentServiceImpl>((ref) =>
       probe: UrlProbe(stopRedirectAt: UrlRules.isYouTube),
       bridge: ref.watch(nativeBridgeProvider),
       picker: const FilePickerMediaPicker(),
-      isPremium: () => ref.read(isPremiumProvider),
+      isPremium: () => ref.read(billingServiceProvider).current.isPremium,
     ));
 
 final _downloadImplProvider = Provider<DownloadServiceImpl>((ref) {
@@ -149,14 +152,25 @@ final sessionServiceProvider = Provider<SessionService>((ref) {
   return s;
 });
 
-final billingServiceProvider = Provider<BillingService>(
-    (ref) => FakeBillingService(ref.watch(fakeBackendProvider)));
+/// Google Play Billing gateway. Override in tests.
+final storeGatewayProvider =
+    Provider<StoreGateway>((ref) => InAppPurchaseGateway());
+
+final billingServiceProvider = Provider<BillingService>((ref) {
+  final b = BillingServiceImpl(
+    gateway: ref.watch(storeGatewayProvider),
+    storage: ref.watch(secureStorageProvider),
+  );
+  ref.onDispose(b.dispose);
+  return b;
+});
 
 final reportsServiceProvider = Provider<ReportsService>(
-    (ref) => FakeReportsService(ref.watch(fakeBackendProvider)));
+    (ref) => ReportsServiceImpl(ref.watch(appDatabaseProvider)));
 
-final profilesServiceProvider = Provider<ProfilesService>(
-    (ref) => FakeProfilesService(ref.watch(fakeBackendProvider)));
+final profilesServiceProvider = Provider<ProfilesService>((ref) =>
+    ProfilesServiceImpl(ref.watch(appDatabaseProvider),
+        ref.watch(settingsServiceProvider), () => ref.read(billingServiceProvider).current.isPremium));
 
 // ---------------------------------------------------------------------------
 // State providers (watch these in screens)
@@ -228,8 +242,9 @@ final billingStateProvider = StreamProvider<BillingState>(
     (ref) => ref.watch(billingServiceProvider).watch());
 
 /// Convenience: true when Premium is active (cached offline).
-final isPremiumProvider = Provider<bool>(
-    (ref) => ref.watch(billingStateProvider).valueOrNull?.isPremium ?? false);
+final isPremiumProvider = Provider<bool>((ref) =>
+    ref.watch(billingStateProvider).valueOrNull?.isPremium ??
+    ref.read(billingServiceProvider).current.isPremium);
 
 /// Answers "may the parent use this feature?" (UI gating only; services
 /// enforce the same rules and throw `PremiumRequiredException`).

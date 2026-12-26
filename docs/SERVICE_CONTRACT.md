@@ -243,7 +243,13 @@ Files: `lib/core/services/fakes/` (`fake_backend.dart`, `fake_services.dart`, `f
 | PIN, parent session, onboarding, app entry | Real |
 | Settings, content (library, add from URL, import, edit, delete, scan), downloads | Real |
 | Playback, catalog, session, kiosk | Real |
-| Billing, reports, profiles | Fake (real implementations land step by step; the Changelog records each swap) |
+| Billing, reports, profiles | Real |
+
+Every production provider is real. **Widget tests must use `fakeServiceOverrides()`**: the real providers open SQLite, secure storage, Play Billing and the method channel.
+
+Device seams that can be overridden: `nativeBridgeProvider`, `appDatabaseProvider`, `secureStorageProvider`, `storageServiceProvider`, `downloadEngineProvider`, `storeGatewayProvider`, `parentSecurityServiceProvider`.
+
+Billing risk (documented on purpose): the app is offline and has no server, so purchases are trusted as Google Play reports them on the device (no server-side receipt check). A cached subscription keeps working offline for one period plus 3 days after Play last confirmed it; whenever Play answers, its list of owned products wins (refunds and cancellations then remove Premium). A rooted phone could fake purchases; that risk is accepted for an offline kids app.
 
 ## Changelog
 
@@ -251,3 +257,4 @@ Files: `lib/core/services/fakes/` (`fake_backend.dart`, `fake_services.dart`, `f
 - 2026-12-26: `DownloadService.ensureNotificationPermission()` added (call from a parent screen, after explaining why, before the first download).
 - 2026-12-26: Settings, content and downloads now real (Drift + background_downloader). New providers `storageServiceProvider`, `appDatabaseProvider`, `downloadEngineProvider` (override points for tests). Videos and thumbnails now live in internal app storage (`filesDir`), not `getExternalFilesDir`. `VideoItem.thumbnailPath` changes to a new file name on every regenerate/pick, so `Image.file` never shows a stale cached picture.
 - 2026-12-26: `KioskService.openBatterySettings()` added (REST-03 tip on Infinix/Tecno). Playback, catalog, session and kiosk now real. `SessionConfig.profileId`, when given, also becomes the active profile in settings. A `SessionExpired` state keeps immersive mode and the volume ceiling on until `end()`; `extend()` from expired resumes with exactly the extra time. Lock task (Level 2) starts only when `ParentSettings.kioskLevel == lockTask` and a device policy (an MDM / DPC) allows lock task for this app; this app is not a device admin itself, so on personal phones `canLockTask` is false and Level 1 applies.
+- 2026-12-26: Billing (Play Billing via `in_app_purchase`), profiles and reports now real. New override points `storeGatewayProvider`, `secureStorageProvider`. `services.dart` also exports `PinHasher`, `SecurityClock`, `WallSecurityClock`. Premium lapses switch off schedules and extra presets/profiles without deleting them.

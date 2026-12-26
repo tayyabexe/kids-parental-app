@@ -29,6 +29,7 @@ void main() {
         watchCount: 1,
         lastWatchedAt: now,
         createdAt: now.subtract(const Duration(days: 10)),
+        sourceKind: 'url',
       ),
       Video(
         id: 'v_recent',
@@ -46,6 +47,7 @@ void main() {
         watchCount: 0,
         lastWatchedAt: null,
         createdAt: now.subtract(const Duration(hours: 2)), // Very recent
+        sourceKind: 'url',
       ),
       Video(
         id: 'v_popular',
@@ -63,6 +65,7 @@ void main() {
         watchCount: 10,
         lastWatchedAt: now,
         createdAt: now.subtract(const Duration(days: 20)),
+        sourceKind: 'url',
       ),
       Video(
         id: 'v_unapproved',
@@ -80,6 +83,7 @@ void main() {
         watchCount: 0,
         lastWatchedAt: null,
         createdAt: now,
+        sourceKind: 'url',
       ),
     ];
 

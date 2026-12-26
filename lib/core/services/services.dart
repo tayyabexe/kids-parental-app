@@ -8,7 +8,10 @@ export '../../features/auth/data/parent_security_service.dart'
         PinVerifyResult,
         PinVerifySuccess,
         PinVerifyIncorrect,
-        PinVerifyLockedOut;
+        PinVerifyLockedOut,
+        PinHasher,
+        SecurityClock,
+        WallSecurityClock;
 export '../../features/auth/presentation/auth_notifier.dart';
 export '../native/native_bridge.dart' show NativeBridge, NativeEvent;
 export 'billing_service.dart';
