@@ -187,6 +187,8 @@ Also watch `sessionStateProvider`: when it becomes `SessionExpired`, pause immed
 
 Back button / gesture: block it in Flutter with `PopScope(canPop: false)` on every kids route; the parent exit is a discreet long-press control that opens the PIN gate. Calls are never blocked.
 
+`kiosk.openBatterySettings()` opens Android's battery-optimisation list (parent area only) for the REST-03 tip.
+
 `KioskCapabilities`: `isDeviceOwner`, `isLockTaskPermitted`, `canLockTask`, `sdkInt`, `manufacturer`, `isAggressiveBatteryVendor` (show a tip about battery settings on Infinix / Tecno etc., REST-03).
 
 ## 9. Premium and billing
@@ -240,10 +242,12 @@ Files: `lib/core/services/fakes/` (`fake_backend.dart`, `fake_services.dart`, `f
 |---|---|
 | PIN, parent session, onboarding, app entry | Real |
 | Settings, content (library, add from URL, import, edit, delete, scan), downloads | Real |
-| Playback, catalog, session, kiosk, billing, reports, profiles | Fake (real implementations land step by step; the Changelog records each swap) |
+| Playback, catalog, session, kiosk | Real |
+| Billing, reports, profiles | Fake (real implementations land step by step; the Changelog records each swap) |
 
 ## Changelog
 
 - 2026-12-26: v1 of the contract.
 - 2026-12-26: `DownloadService.ensureNotificationPermission()` added (call from a parent screen, after explaining why, before the first download).
 - 2026-12-26: Settings, content and downloads now real (Drift + background_downloader). New providers `storageServiceProvider`, `appDatabaseProvider`, `downloadEngineProvider` (override points for tests). Videos and thumbnails now live in internal app storage (`filesDir`), not `getExternalFilesDir`. `VideoItem.thumbnailPath` changes to a new file name on every regenerate/pick, so `Image.file` never shows a stale cached picture.
+- 2026-12-26: `KioskService.openBatterySettings()` added (REST-03 tip on Infinix/Tecno). Playback, catalog, session and kiosk now real. `SessionConfig.profileId`, when given, also becomes the active profile in settings. A `SessionExpired` state keeps immersive mode and the volume ceiling on until `end()`; `extend()` from expired resumes with exactly the extra time. Lock task (Level 2) starts only when `ParentSettings.kioskLevel == lockTask` and a device policy (an MDM / DPC) allows lock task for this app; this app is not a device admin itself, so on personal phones `canLockTask` is false and Level 1 applies.

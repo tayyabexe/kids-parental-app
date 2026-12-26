@@ -27,4 +27,9 @@ abstract interface class KioskService {
 
   /// Focus changes. Pause on `loss`/`lossTransient` (incoming call, REST-04).
   Stream<AudioFocusChange> audioFocusChanges();
+
+  /// Opens Android's battery-optimisation settings so the parent can keep
+  /// the app alive on aggressive phones (Infinix, Tecno; REST-03). Parent
+  /// area only. Returns false if no settings screen could be opened.
+  Future<bool> openBatterySettings();
 }

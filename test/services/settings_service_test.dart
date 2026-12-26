@@ -31,17 +31,17 @@ void main() {
   });
 
   test('validation', () async {
-    expect(() => svc.update((s) => s.copyWith(maxVolumePercent: 101)),
+    await expectLater(() => svc.update((s) => s.copyWith(maxVolumePercent: 101)),
         throwsA(isA<ValidationException>()));
-    expect(() => svc.update((s) => s.copyWith(defaultSessionMinutes: 0)),
+    await expectLater(() => svc.update((s) => s.copyWith(defaultSessionMinutes: 0)),
         throwsA(isA<ValidationException>()));
   });
 
   test('schedules and extra presets need Premium', () async {
     const sched = KidsSchedule(enabled: true, startMinute: 8 * 60, endMinute: 19 * 60);
-    expect(() => svc.update((s) => s.copyWith(schedule: sched)),
+    await expectLater(() => svc.update((s) => s.copyWith(schedule: sched)),
         throwsA(isA<PremiumRequiredException>()));
-    expect(() => svc.update((s) => s.copyWith(sessionPresetsMinutes: [15, 30])),
+    await expectLater(() => svc.update((s) => s.copyWith(sessionPresetsMinutes: [15, 30])),
         throwsA(isA<PremiumRequiredException>()));
     premium = true;
     final s = await svc.update((s) =>

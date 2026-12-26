@@ -268,11 +268,11 @@ void main() {
     expect(e.title, 'New');
     expect(e.categoryId, 'comedy');
     expect(e.isFavorite, isTrue);
-    expect(() => content.updateMetadata(v.id, const VideoMetadataUpdate(title: ' ')),
+    await expectLater(() => content.updateMetadata(v.id, const VideoMetadataUpdate(title: ' ')),
         throwsA(isA<ValidationException>()));
-    expect(() => content.updateMetadata(v.id, const VideoMetadataUpdate(categoryId: 'nope')),
+    await expectLater(() => content.updateMetadata(v.id, const VideoMetadataUpdate(categoryId: 'nope')),
         throwsA(isA<ValidationException>()));
-    expect(() => content.createCategory('Dinos'), throwsA(isA<PremiumRequiredException>()));
+    await expectLater(() => content.createCategory('Dinos'), throwsA(isA<PremiumRequiredException>()));
     premium = true;
     final c = await content.createCategory('Dinos');
     await content.updateMetadata(v.id, VideoMetadataUpdate(categoryId: c.id));

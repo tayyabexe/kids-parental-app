@@ -713,6 +713,9 @@ class FakeKioskService implements KioskService {
 
   @override
   Stream<AudioFocusChange> audioFocusChanges() => _focus.stream;
+
+  @override
+  Future<bool> openBatterySettings() async => true;
 }
 
 // ---------------------------------------------------------------------------

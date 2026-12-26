@@ -15,7 +15,14 @@ import 'content_service.dart';
 import 'download_service.dart';
 import 'fakes/fake_backend.dart';
 import 'fakes/fake_services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../../features/auth/data/parent_security_service.dart';
+import 'impl/catalog_service_impl.dart';
 import 'impl/content_service_impl.dart';
+import 'impl/kiosk_service_impl.dart';
+import 'impl/playback_service_impl.dart';
+import 'impl/session_service_impl.dart';
 import 'impl/download_engine.dart';
 import 'impl/download_service_impl.dart';
 import 'impl/media_picker.dart';
@@ -105,19 +112,41 @@ final contentServiceProvider = Provider<ContentService>((ref) {
   return ref.watch(_contentImplProvider);
 });
 
-final playbackServiceProvider = Provider<PlaybackService>(
-    (ref) => FakePlaybackService(ref.watch(fakeBackendProvider)));
+/// Keystore-backed secure storage (session record, entitlement cache).
+final secureStorageProvider =
+    Provider<FlutterSecureStorage>((ref) => ParentSecurityService.defaultStorage);
 
-final catalogServiceProvider = Provider<CatalogService>(
-    (ref) => FakeCatalogService(ref.watch(fakeBackendProvider)));
+Future<String> _activeProfileId(Ref ref) async =>
+    (await ref.read(settingsServiceProvider).get()).activeProfileId;
 
-final kioskServiceProvider = Provider<KioskService>(
-    (ref) => FakeKioskService(ref.watch(fakeBackendProvider)));
+final playbackServiceProvider = Provider<PlaybackService>((ref) =>
+    PlaybackServiceImpl(ref.watch(appDatabaseProvider), () => _activeProfileId(ref)));
+
+final catalogServiceProvider = Provider<CatalogService>((ref) =>
+    CatalogServiceImpl(
+        ref.watch(appDatabaseProvider),
+        () => ref
+            .read(settingsServiceProvider)
+            .watch()
+            .map((s) => s.activeProfileId)));
+
+final kioskServiceProvider = Provider<KioskService>((ref) => KioskServiceImpl(
+      ref.watch(nativeBridgeProvider),
+      () {
+        final s = ref.read(sessionServiceProvider).current;
+        return s is SessionActive ? s.maxVolumePercent : null;
+      },
+    ));
 
 final sessionServiceProvider = Provider<SessionService>((ref) {
-  final b = ref.watch(fakeBackendProvider);
-  final k = ref.watch(kioskServiceProvider);
-  return FakeSessionService(b, k is FakeKioskService ? k : FakeKioskService(b));
+  final s = SessionServiceImpl(
+    bridge: ref.watch(nativeBridgeProvider),
+    storage: ref.watch(secureStorageProvider),
+    settings: ref.watch(settingsServiceProvider),
+    db: ref.watch(appDatabaseProvider),
+  );
+  ref.onDispose(s.dispose);
+  return s;
 });
 
 final billingServiceProvider = Provider<BillingService>(
