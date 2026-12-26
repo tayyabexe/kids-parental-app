@@ -462,6 +462,9 @@ class FakeDownloadService implements DownloadService {
 
   @override
   Future<void> initialize() async {}
+
+  @override
+  Future<bool> ensureNotificationPermission() async => true;
 }
 
 // ---------------------------------------------------------------------------

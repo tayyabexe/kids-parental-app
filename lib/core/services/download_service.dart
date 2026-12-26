@@ -22,6 +22,11 @@ abstract interface class DownloadService {
   /// Starts a failed / cancelled task again (new attempt).
   Future<void> retry(String taskId);
 
+  /// Asks for the Android 13+ notification permission (progress and "ready
+  /// to watch" notifications). Call from a parent screen after explaining
+  /// why. Returns true if granted (always true below Android 13).
+  Future<bool> ensureNotificationPermission();
+
   /// Called once at startup: reconnects to tasks that ran while the app was
   /// closed and applies their final states. Idempotent.
   Future<void> initialize();

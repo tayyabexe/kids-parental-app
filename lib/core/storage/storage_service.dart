@@ -21,8 +21,10 @@ class StorageService {
 
   Future<Directory> get baseDirectory async {
     if (_baseDir != null) return _baseDir!;
-    // Use app-private external storage per D-04
-    final dir = await getExternalStorageDirectory() ?? await getApplicationDocumentsDirectory();
+    // Internal app-private storage (context.filesDir on Android). Unlike
+    // getExternalFilesDir, other apps cannot read it on Android 8-9 even
+    // with a storage permission (DATA-02, PLAY-05).
+    final dir = await getApplicationSupportDirectory();
     _baseDir = dir;
     return _baseDir!;
   }

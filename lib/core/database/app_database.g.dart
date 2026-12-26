@@ -1669,7 +1669,7 @@ class PlaybackHistoryData extends DataClass
   final bool completed;
   final DateTime updatedAt;
 
-  /// Child profile this progress belongs to. Row id is '<profileId>::<videoId>'.
+  /// Child profile this progress belongs to. Row id is `profileId::videoId`.
   final String profileId;
   const PlaybackHistoryData({
     required this.id,
@@ -3712,7 +3712,7 @@ class DownloadTasksCompanion extends UpdateCompanion<DownloadTask> {
 }
 
 class $ChildProfilesTable extends ChildProfiles
-    with TableInfo<$ChildProfilesTable, ChildProfile> {
+    with TableInfo<$ChildProfilesTable, ChildProfileRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -3789,7 +3789,7 @@ class $ChildProfilesTable extends ChildProfiles
   static const String $name = 'child_profiles';
   @override
   VerificationContext validateIntegrity(
-    Insertable<ChildProfile> instance, {
+    Insertable<ChildProfileRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -3831,9 +3831,9 @@ class $ChildProfilesTable extends ChildProfiles
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  ChildProfile map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ChildProfileRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ChildProfile(
+    return ChildProfileRow(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -3863,13 +3863,13 @@ class $ChildProfilesTable extends ChildProfiles
   }
 }
 
-class ChildProfile extends DataClass implements Insertable<ChildProfile> {
+class ChildProfileRow extends DataClass implements Insertable<ChildProfileRow> {
   final String id;
   final String name;
   final String avatarKey;
   final bool isDefault;
   final DateTime createdAt;
-  const ChildProfile({
+  const ChildProfileRow({
     required this.id,
     required this.name,
     required this.avatarKey,
@@ -3897,12 +3897,12 @@ class ChildProfile extends DataClass implements Insertable<ChildProfile> {
     );
   }
 
-  factory ChildProfile.fromJson(
+  factory ChildProfileRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ChildProfile(
+    return ChildProfileRow(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       avatarKey: serializer.fromJson<String>(json['avatarKey']),
@@ -3922,21 +3922,21 @@ class ChildProfile extends DataClass implements Insertable<ChildProfile> {
     };
   }
 
-  ChildProfile copyWith({
+  ChildProfileRow copyWith({
     String? id,
     String? name,
     String? avatarKey,
     bool? isDefault,
     DateTime? createdAt,
-  }) => ChildProfile(
+  }) => ChildProfileRow(
     id: id ?? this.id,
     name: name ?? this.name,
     avatarKey: avatarKey ?? this.avatarKey,
     isDefault: isDefault ?? this.isDefault,
     createdAt: createdAt ?? this.createdAt,
   );
-  ChildProfile copyWithCompanion(ChildProfilesCompanion data) {
-    return ChildProfile(
+  ChildProfileRow copyWithCompanion(ChildProfilesCompanion data) {
+    return ChildProfileRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       avatarKey: data.avatarKey.present ? data.avatarKey.value : this.avatarKey,
@@ -3947,7 +3947,7 @@ class ChildProfile extends DataClass implements Insertable<ChildProfile> {
 
   @override
   String toString() {
-    return (StringBuffer('ChildProfile(')
+    return (StringBuffer('ChildProfileRow(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('avatarKey: $avatarKey, ')
@@ -3962,7 +3962,7 @@ class ChildProfile extends DataClass implements Insertable<ChildProfile> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is ChildProfile &&
+      (other is ChildProfileRow &&
           other.id == this.id &&
           other.name == this.name &&
           other.avatarKey == this.avatarKey &&
@@ -3970,7 +3970,7 @@ class ChildProfile extends DataClass implements Insertable<ChildProfile> {
           other.createdAt == this.createdAt);
 }
 
-class ChildProfilesCompanion extends UpdateCompanion<ChildProfile> {
+class ChildProfilesCompanion extends UpdateCompanion<ChildProfileRow> {
   final Value<String> id;
   final Value<String> name;
   final Value<String> avatarKey;
@@ -3994,7 +3994,7 @@ class ChildProfilesCompanion extends UpdateCompanion<ChildProfile> {
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
-  static Insertable<ChildProfile> custom({
+  static Insertable<ChildProfileRow> custom({
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? avatarKey,
@@ -6926,17 +6926,17 @@ class $$ChildProfilesTableTableManager
         RootTableManager<
           _$AppDatabase,
           $ChildProfilesTable,
-          ChildProfile,
+          ChildProfileRow,
           $$ChildProfilesTableFilterComposer,
           $$ChildProfilesTableOrderingComposer,
           $$ChildProfilesTableAnnotationComposer,
           $$ChildProfilesTableCreateCompanionBuilder,
           $$ChildProfilesTableUpdateCompanionBuilder,
           (
-            ChildProfile,
-            BaseReferences<_$AppDatabase, $ChildProfilesTable, ChildProfile>,
+            ChildProfileRow,
+            BaseReferences<_$AppDatabase, $ChildProfilesTable, ChildProfileRow>,
           ),
-          ChildProfile,
+          ChildProfileRow,
           PrefetchHooks Function()
         > {
   $$ChildProfilesTableTableManager(_$AppDatabase db, $ChildProfilesTable table)
@@ -6994,17 +6994,17 @@ typedef $$ChildProfilesTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $ChildProfilesTable,
-      ChildProfile,
+      ChildProfileRow,
       $$ChildProfilesTableFilterComposer,
       $$ChildProfilesTableOrderingComposer,
       $$ChildProfilesTableAnnotationComposer,
       $$ChildProfilesTableCreateCompanionBuilder,
       $$ChildProfilesTableUpdateCompanionBuilder,
       (
-        ChildProfile,
-        BaseReferences<_$AppDatabase, $ChildProfilesTable, ChildProfile>,
+        ChildProfileRow,
+        BaseReferences<_$AppDatabase, $ChildProfilesTable, ChildProfileRow>,
       ),
-      ChildProfile,
+      ChildProfileRow,
       PrefetchHooks Function()
     >;
 typedef $$WatchEventsTableCreateCompanionBuilder =

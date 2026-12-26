@@ -5,13 +5,23 @@
 // (e.g. `ref.read(contentServiceProvider).addFromUrl(...)`).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../database/app_database.dart';
+import '../database/database_provider.dart';
 import '../native/native_bridge.dart';
+import '../storage/storage_service.dart';
 import 'billing_service.dart';
 import 'catalog_service.dart';
 import 'content_service.dart';
 import 'download_service.dart';
 import 'fakes/fake_backend.dart';
 import 'fakes/fake_services.dart';
+import 'impl/content_service_impl.dart';
+import 'impl/download_engine.dart';
+import 'impl/download_service_impl.dart';
+import 'impl/media_picker.dart';
+import 'impl/settings_service_impl.dart';
+import 'impl/url_probe.dart';
+import 'impl/url_rules.dart';
 import 'kiosk_service.dart';
 import 'models/billing.dart';
 import 'models/child_profile.dart';
@@ -50,17 +60,49 @@ final fakeBackendProvider = Provider<FakeBackend>((ref) {
 // Service providers (call methods on these)
 // ---------------------------------------------------------------------------
 
-final settingsServiceProvider = Provider<SettingsService>(
-    (ref) => FakeSettingsService(ref.watch(fakeBackendProvider)));
+/// App-private file storage (videos, thumbnails).
+final storageServiceProvider = Provider<StorageService>((ref) => StorageService());
 
-final downloadServiceProvider = Provider<DownloadService>(
-    (ref) => FakeDownloadService(ref.watch(fakeBackendProvider)));
+/// The Drift database (re-exported from core/database for overrides).
+final appDatabaseProvider = Provider<AppDatabase>((ref) => ref.watch(databaseProvider));
+
+final settingsServiceProvider = Provider<SettingsService>((ref) =>
+    SettingsServiceImpl(
+        ref.watch(appDatabaseProvider), () => ref.read(isPremiumProvider)));
+
+/// Background download engine (background_downloader). Override in tests.
+final downloadEngineProvider =
+    Provider<DownloadEngine>((ref) => BackgroundDownloaderEngine());
+
+/// Real content service; also the download finalizer.
+final _contentImplProvider = Provider<ContentServiceImpl>((ref) =>
+    ContentServiceImpl(
+      db: ref.watch(appDatabaseProvider),
+      storage: ref.watch(storageServiceProvider),
+      probe: UrlProbe(stopRedirectAt: UrlRules.isYouTube),
+      bridge: ref.watch(nativeBridgeProvider),
+      picker: const FilePickerMediaPicker(),
+      isPremium: () => ref.read(isPremiumProvider),
+    ));
+
+final _downloadImplProvider = Provider<DownloadServiceImpl>((ref) {
+  final content = ref.watch(_contentImplProvider);
+  final d = DownloadServiceImpl(
+    db: ref.watch(appDatabaseProvider),
+    engine: ref.watch(downloadEngineProvider),
+    finalizer: content.finalizeDownload,
+  );
+  content.attachDownloads(d);
+  ref.onDispose(d.dispose);
+  return d;
+});
+
+final downloadServiceProvider =
+    Provider<DownloadService>((ref) => ref.watch(_downloadImplProvider));
 
 final contentServiceProvider = Provider<ContentService>((ref) {
-  final b = ref.watch(fakeBackendProvider);
-  final d = ref.watch(downloadServiceProvider);
-  return FakeContentService(
-      b, d is FakeDownloadService ? d : FakeDownloadService(b));
+  ref.watch(_downloadImplProvider); // ensures downloads are attached
+  return ref.watch(_contentImplProvider);
 });
 
 final playbackServiceProvider = Provider<PlaybackService>(

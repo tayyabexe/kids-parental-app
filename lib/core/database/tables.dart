@@ -116,6 +116,7 @@ class DownloadTasks extends Table {
 }
 
 /// Child profiles (more than one is Premium).
+@DataClassName('ChildProfileRow')
 class ChildProfiles extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();

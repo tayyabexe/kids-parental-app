@@ -5,3 +5,9 @@
 - PIN: 4 to 6 digits, PBKDF2-HMAC-SHA256 (120k iterations, own SHA-256 so it runs fast; checked against RFC 7914 vectors), legacy hash upgrade, cooldown with monotonic clock, onboarding flag, parent session with auto re-lock, `appEntryProvider` for the router.
 - All non-auth providers are still backed by fakes. Real implementations follow.
 - For Agent 1: import `package:kids_cartoon_hub/core/services/services.dart`. The current `pin_gate_dialog.dart` calls `parentSecurityServiceProvider.verifyPin` directly; switch it to `authNotifierProvider.notifier.verifyPin` so the parent session unlocks.
+
+## 2026-12-26: DB v2, content and downloads (real)
+- Schema v2 + migration (SchemaVerifier test + data test). Drift data class for ChildProfiles is `ChildProfileRow` (avoids clash with the domain `ChildProfile`).
+- Real `SettingsServiceImpl`, `ContentServiceImpl` (URL checks with HEAD then ranged GET, YouTube detection incl. redirects to YouTube without contacting it, duplicate by URL and SHA-256, free-space check, import from phone, thumbnails, delete, integrity scan) and `DownloadServiceImpl` over `background_downloader` (retries 5 with backoff, pause/resume, foreground dataSync, progress + "Cartoon downloaded successfully. Ready to watch!" notifications).
+- Storage moved to internal app storage (`getApplicationSupportDirectory`).
+- Untested on device: real background_downloader behaviour, notifications, Kotlin thumbnail/duration (bridge not written yet; until then thumbnails are absent and duration 0 in the real app).

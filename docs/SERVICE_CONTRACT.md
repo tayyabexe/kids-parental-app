@@ -139,7 +139,7 @@ Other actions:
 
 Actions: `pause(taskId)`, `resume(taskId)`, `cancel(taskId)` (video row stays as `failed`), `retry(taskId)`. Use the item's `canPause`, `canResume`, `canRetry`, `canCancel` to show buttons.
 
-`DownloadItem`: `taskId`, `videoId`, `title`, `url`, `status` (`DownloadStatus.queued|downloading|paused|completed|failed|cancelled`), `bytesReceived`, `totalBytes?`, `progress` (0..1 or null = indeterminate), `attempts`, `errorMessage`, `bytesPerSecond?`, `createdAt`, `updatedAt`. Progress updates arrive about twice a second. Android shows its own progress and completion notifications ("Cartoon downloaded successfully. Ready to watch!"). Ask for the notification permission (Android 13+) from a parent screen with an explanation first (see Changelog for the helper when it lands).
+`DownloadItem`: `taskId`, `videoId`, `title`, `url`, `status` (`DownloadStatus.queued|downloading|paused|completed|failed|cancelled`), `bytesReceived`, `totalBytes?`, `progress` (0..1 or null = indeterminate), `attempts`, `errorMessage`, `bytesPerSecond?`, `createdAt`, `updatedAt`. Progress updates arrive about twice a second. Android shows its own progress and completion notifications ("Cartoon downloaded successfully. Ready to watch!"). Ask for the notification permission (Android 13+) from a parent screen with an explanation first with `ref.read(downloadServiceProvider).ensureNotificationPermission()`.
 
 ## 6. Kids catalog (KIDS-02..05, RECO-02)
 
@@ -239,8 +239,11 @@ Files: `lib/core/services/fakes/` (`fake_backend.dart`, `fake_services.dart`, `f
 | Area | Provider backing |
 |---|---|
 | PIN, parent session, onboarding, app entry | Real |
-| Settings, content, downloads, playback, catalog, session, kiosk, billing, reports, profiles | Fake (real implementations land step by step; the Changelog records each swap) |
+| Settings, content (library, add from URL, import, edit, delete, scan), downloads | Real |
+| Playback, catalog, session, kiosk, billing, reports, profiles | Fake (real implementations land step by step; the Changelog records each swap) |
 
 ## Changelog
 
 - 2026-12-26: v1 of the contract.
+- 2026-12-26: `DownloadService.ensureNotificationPermission()` added (call from a parent screen, after explaining why, before the first download).
+- 2026-12-26: Settings, content and downloads now real (Drift + background_downloader). New providers `storageServiceProvider`, `appDatabaseProvider`, `downloadEngineProvider` (override points for tests). Videos and thumbnails now live in internal app storage (`filesDir`), not `getExternalFilesDir`. `VideoItem.thumbnailPath` changes to a new file name on every regenerate/pick, so `Image.file` never shows a stale cached picture.
