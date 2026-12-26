@@ -1,74 +1,76 @@
+// Theme A: parent area (grey bento, cobalt). See design/modern-ui-2026,
+// screenshots A1-A8 and reel-fleetx.
+//
+// Canvas #D8D8D8, white cards, 28px radius, 10px gaps, no borders or shadows,
+// cobalt #1442BC as the one accent, orange #EB6B20 only where the parent must
+// act, pale teal #A2CCD0 for data, muted ink #5F6066 for readable small text.
 import 'package:kids_cartoon_hub/ui/material.dart';
 
-class ParentTheme {
-  static const Color primaryColor = Color(0xFF1E3A8A); // Deep Indigo
-  static const Color secondaryColor = Color(0xFF475569); // Slate Grey
-  static const Color accentColor = Color(0xFF0284C7); // Sky Blue
-  static const Color backgroundColor = Color(0xFFF8FAFC); // Clean Off-White
-  static const Color surfaceColor = Colors.white;
-  static const Color errorColor = Color(0xFFDC2626);
+import 'base_theme.dart';
+import 'hub_theme.dart';
+import 'tokens.dart';
 
-  static ThemeData get themeData {
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryColor,
-        primary: primaryColor,
-        secondary: secondaryColor,
-        surface: surfaceColor,
-        error: errorColor,
-        brightness: Brightness.light,
+abstract final class ParentTheme {
+  static const Color primaryColor = HubPalette.cobalt;
+
+  static final HubTheme tokens = HubTheme(
+    variant: HubVariant.parent,
+    canvas: HubPalette.canvas,
+    surface: HubPalette.card,
+    surfaceAlt: HubPalette.control,
+    surfaceDark: HubPalette.cardDark,
+    onSurfaceDark: HubPalette.white,
+    onSurfaceDarkMuted: const Color(0xFFB4B5BC),
+    ink: HubPalette.ink,
+    inkMuted: HubPalette.inkMuted,
+    accent: HubPalette.cobalt,
+    onAccent: HubPalette.white,
+    accentSoft: HubPalette.cobaltSoft,
+    onAccentSoft: HubPalette.cobalt,
+    data: HubPalette.teal,
+    dataInk: HubPalette.tealInk,
+    alert: HubPalette.alert,
+    alertSoft: HubPalette.alertSoft,
+    alertInk: HubPalette.alertInk,
+    ok: HubPalette.okDot,
+    okSoft: HubPalette.okSoft,
+    okInk: HubPalette.okInk,
+    track: HubPalette.track,
+    line: HubPalette.track,
+    scrim: HubPalette.ink.withValues(alpha: 0.32),
+    backgroundGradient: null,
+    cardRadius: HubRadius.card,
+    innerRadius: HubRadius.inner,
+    gap: HubSpace.bentoGap,
+    edge: HubSpace.screenEdge,
+    minTouch: HubTouch.parent,
+    iconSize: 22,
+    text: HubText(
+      display: HubType.urbanist(HubTypeSize.display, HubPalette.ink),
+      title: HubType.urbanist(HubTypeSize.title, HubPalette.ink),
+      heading: HubType.urbanist(HubTypeSize.heading, HubPalette.ink),
+      metric: HubType.urbanist(HubTypeSize.metric, HubPalette.ink),
+      metricSmall: HubType.urbanist(
+        HubTypeSize.metricSmall,
+        HubPalette.ink,
+        weight: FontWeight.w400,
       ),
-      scaffoldBackgroundColor: backgroundColor,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: primaryColor,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: false,
-        titleTextStyle: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
+      cardTitle: HubType.inter(HubTypeSize.cardTitle, HubPalette.ink),
+      body: HubType.inter(HubTypeSize.body, HubPalette.ink),
+      bodyMuted: HubType.inter(HubTypeSize.body, HubPalette.inkMuted),
+      label: HubType.inter(HubTypeSize.label, HubPalette.inkMuted),
+      micro: HubType.inter(HubTypeSize.micro, HubPalette.inkMuted),
+      button: HubType.inter(
+        HubTypeSize.button,
+        HubPalette.ink,
+        weight: FontWeight.w500,
+        height: 1.2,
       ),
-      cardTheme: CardThemeData(
-        color: surfaceColor,
-        elevation: 1,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFFE2E8F0)),
-        ),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: primaryColor,
-          foregroundColor: Colors.white,
-          elevation: 1,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: primaryColor, width: 2),
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      ),
-    );
-  }
+    ),
+  );
+
+  static final ThemeData themeData = buildHubThemeData(
+    tokens,
+    Brightness.light,
+  );
 }

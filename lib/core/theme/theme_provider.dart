@@ -1,37 +1,69 @@
-import 'package:kids_cartoon_hub/ui/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'parent_theme.dart';
+import 'package:kids_cartoon_hub/ui/material.dart';
+
+import 'glow_theme.dart';
+import 'hub_theme.dart';
 import 'kids_theme.dart';
+import 'parent_theme.dart';
 
-enum AppThemeMode { parent, kids }
-
-class ThemeNotifier extends StateNotifier<AppThemeMode> {
-  ThemeNotifier() : super(AppThemeMode.parent);
-
-  void setParentMode() {
-    state = AppThemeMode.parent;
-  }
-
-  void setKidsMode() {
-    state = AppThemeMode.kids;
-  }
-
-  void toggleTheme() {
-    state = state == AppThemeMode.parent ? AppThemeMode.kids : AppThemeMode.parent;
+/// ThemeData for each of the three design-reference themes.
+ThemeData themeDataFor(HubVariant variant, {bool calm = false}) {
+  switch (variant) {
+    case HubVariant.parent:
+      return ParentTheme.themeData;
+    case HubVariant.glow:
+      return GlowTheme.themeData;
+    case HubVariant.kids:
+      return calm ? KidsTheme.bloomThemeData : KidsTheme.themeData;
   }
 }
 
-final themeNotifierProvider = StateNotifierProvider<ThemeNotifier, AppThemeMode>((ref) {
-  return ThemeNotifier();
-});
+/// Riverpod access to the theme for a variant (handy in tests and overrides).
+final hubThemeDataProvider = Provider.family<ThemeData, HubVariant>(
+  (ref, v) => themeDataFor(v),
+);
 
-final currentThemeProvider = Provider<ThemeData>((ref) {
-  final mode = ref.watch(themeNotifierProvider);
-  switch (mode) {
-    case AppThemeMode.parent:
-      return ParentTheme.themeData;
-    case AppThemeMode.kids:
-      return KidsTheme.themeData;
+/// Applies one of the three themes to a subtree. Every route wraps its screen
+/// in exactly one scope, so themes are never mixed on one screen.
+class HubThemeScope extends StatelessWidget {
+  const HubThemeScope({
+    super.key,
+    required this.variant,
+    required this.child,
+    this.calm = false,
+  });
+
+  final HubVariant variant;
+
+  /// Kids only: use the calm lavender "bloom" poster instead of the blue one.
+  final bool calm;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = themeDataFor(variant, calm: calm);
+    final hub = data.extension<HubTheme>()!;
+    final lightIcons = data.brightness == Brightness.dark;
+    return Theme(
+      data: data,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value:
+            (lightIcons
+                    ? SystemUiOverlayStyle.light
+                    : SystemUiOverlayStyle.dark)
+                .copyWith(
+                  statusBarColor: Colors.transparent,
+                  systemNavigationBarColor: hub.canvas,
+                ),
+        child: DefaultTextStyle(
+          style: hub.text.body,
+          child: IconTheme(
+            data: IconThemeData(color: hub.ink, size: hub.iconSize),
+            child: child,
+          ),
+        ),
+      ),
+    );
   }
-});
-
+}
