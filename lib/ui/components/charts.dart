@@ -254,30 +254,36 @@ class HalfGauge extends StatelessWidget {
           ),
           child: Align(
             alignment: const Alignment(0, 0.95),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: size * 0.16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text.rich(
                       TextSpan(
-                        text: centerValue,
-                        style: hub.text.metric.copyWith(color: c.fg),
+                        children: [
+                          TextSpan(
+                            text: centerValue,
+                            style: hub.text.metric.copyWith(color: c.fg),
+                          ),
+                          if (centerUnit != null)
+                            TextSpan(
+                              text: centerUnit,
+                              style: hub.text.label.copyWith(color: c.fgMuted),
+                            ),
+                        ],
                       ),
-                      if (centerUnit != null)
-                        TextSpan(
-                          text: centerUnit,
-                          style: hub.text.label.copyWith(color: c.fgMuted),
-                        ),
-                    ],
-                  ),
+                    ),
+                    if (caption != null)
+                      Text(
+                        caption!,
+                        style: hub.text.micro.copyWith(color: c.fgMuted),
+                      ),
+                  ],
                 ),
-                if (caption != null)
-                  Text(
-                    caption!,
-                    style: hub.text.micro.copyWith(color: c.fgMuted),
-                  ),
-              ],
+              ),
             ),
           ),
         ),

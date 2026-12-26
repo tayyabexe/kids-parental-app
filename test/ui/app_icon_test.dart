@@ -38,11 +38,12 @@ Future<void> _render(
 void main() {
   test('app mark paints without errors', () async {
     final recorder = ui.PictureRecorder();
-    AppMarkPainter().paint(Canvas(recorder), const Size.square(96));
+    final canvas = Canvas(recorder);
+    AppMarkPainter().paint(canvas, const Size.square(96));
     AppMarkPainter(
       background: false,
       scale: 0.6,
-    ).paint(Canvas(recorder), const Size.square(108));
+    ).paint(canvas, const Size.square(96));
     final image = await recorder.endRecording().toImage(96, 96);
     expect(image.width, 96);
   });

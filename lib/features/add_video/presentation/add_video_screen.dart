@@ -93,6 +93,9 @@ class _AddVideoScreenState extends ConsumerState<AddVideoScreen> {
   Future<void> _save(UrlCheckDirectMedia r) async {
     setState(() => _saving = true);
     try {
+      // The card above the button explains why (download and "ready to
+      // watch" notices). Android only asks once; a "no" changes nothing else.
+      await ref.read(downloadServiceProvider).ensureNotificationPermission();
       await ref
           .read(contentServiceProvider)
           .addFromUrl(
@@ -415,6 +418,23 @@ class _ResultCard extends ConsumerWidget {
                 onSelected: onCategory,
               ),
               const SizedBox(height: HubSpace.md),
+              Row(
+                children: [
+                  Icon(
+                    Icons.notifications_none_rounded,
+                    size: 18,
+                    color: hub.inkMuted,
+                  ),
+                  const SizedBox(width: HubSpace.xs),
+                  Expanded(
+                    child: Text(
+                      'It downloads in the background. Allow notifications to hear when it is ready to watch.',
+                      style: hub.text.micro,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: HubSpace.sm),
               PillButton(
                 key: const Key('add-save'),
                 label: 'Save and download',

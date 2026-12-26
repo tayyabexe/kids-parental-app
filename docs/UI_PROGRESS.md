@@ -10,11 +10,13 @@
   - Theme C: kids home (hero, categories, keep watching, favourites), category, player (landscape, auto-hiding controls, volume slider via kiosk, resume, autoplay next, focus loss pause), time over and sleep-time variants.
 - Tests: test/ui (gallery, every screen incl. 200% text), test/features/auth/pin_gate_widget_test.dart, test/widget_test.dart. Screenshots: `flutter test test/ui --dart-define=SCREENSHOTS=true` writes docs/screenshots/*.png.
 
+- Launcher icon (adaptive + legacy, drawn from `AppMarkPainter` by `flutter test test/ui/app_icon_test.dart --dart-define=ICONS=true`) and a night-coloured splash (Android 12+ too).
+- test/app: redirect rules unit test and an end-to-end flow (onboarding, PIN, dashboard, session, kids, PIN exit) through the real router.
+- Uses `ensureNotificationPermission()` on the first save of a link and `openBatterySettings()` in the session battery tip.
+
 ## Open
-- Launcher icon and splash resources.
-- Full-flow test through the router.
+- Nothing blocking in the UI layer. Device checks (real ExoPlayer, immersive mode, volume keys) need a phone.
 
 ## Needs from Core
 1. `ParentSessionNotifier` locks on every `SessionActive` tick (sessionStateProvider re-emits each second). After a correct PIN on the kids exit screen the parent area is re-locked before `end()` lands, so "End Kids Mode" may ask for the PIN again. Please lock only on the transition into `SessionActive`.
 2. `ParentSettings.autoplayNext` defaults to `true`; the UX research (docs/UX_RESEARCH.md, S5) recommends `false` by default.
-3. A small helper to request the Android 13+ notification permission from a parent screen (contract section 5 mentions it); the add-video screen will call it before the first download.

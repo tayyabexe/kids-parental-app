@@ -387,11 +387,18 @@ class _KioskCard extends ConsumerWidget {
                           'Not set up on this phone. It needs a dedicated device set up as Device Owner, so Level 1 is used.',
                     ),
                     if (c.isAggressiveBatteryVendor)
-                      const HubBanner(
+                      HubBanner(
                         icon: Icons.battery_alert_outlined,
                         title: 'Tip for this phone',
                         message:
                             'Some phones close apps to save battery. Set Kids Cartoon Hub to "No restrictions" in battery settings so the timer and downloads keep running.',
+                        action: PillButton(
+                          label: 'Open battery settings',
+                          variant: PillVariant.secondary,
+                          onPressed: () => ref
+                              .read(kioskServiceProvider)
+                              .openBatterySettings(),
+                        ),
                       ),
                   ],
                 );

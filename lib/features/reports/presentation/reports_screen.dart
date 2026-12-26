@@ -49,14 +49,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   )
                 : Column(
                     children: [
-                      FilterPills<int>(
-                        options: const [
-                          PillOption(7, '7 days'),
-                          PillOption(14, '14 days'),
-                          PillOption(30, '30 days'),
-                        ],
-                        selected: _days,
-                        onSelected: (d) => setState(() => _days = d),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilterPills<int>(
+                          options: const [
+                            PillOption(7, '7 days'),
+                            PillOption(14, '14 days'),
+                            PillOption(30, '30 days'),
+                          ],
+                          selected: _days,
+                          onSelected: (d) => setState(() => _days = d),
+                        ),
                       ),
                       const SizedBox(height: HubSpace.sm),
                       Expanded(
