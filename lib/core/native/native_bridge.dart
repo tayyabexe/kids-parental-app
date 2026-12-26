@@ -93,6 +93,10 @@ abstract interface class NativeBridge {
   Future<bool> requestAudioFocus();
   Future<void> abandonAudioFocus();
 
+  /// Opens the system battery-optimisation list (fallback: app details) so
+  /// the parent can exempt the app on Infinix / Tecno (REST-03).
+  Future<bool> openBatterySettings();
+
   /// Space on the volume holding [path].
   Future<StorageSpace?> getStorageSpace(String path);
 
@@ -189,6 +193,10 @@ class MethodChannelNativeBridge implements NativeBridge {
 
   @override
   Future<void> abandonAudioFocus() => _invoke<void>('abandonAudioFocus');
+
+  @override
+  Future<bool> openBatterySettings() async =>
+      (await _invoke<bool>('openBatterySettings')) ?? false;
 
   @override
   Future<StorageSpace?> getStorageSpace(String path) async {

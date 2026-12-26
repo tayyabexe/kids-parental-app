@@ -102,6 +102,12 @@ class FakeNativeBridge implements NativeBridge {
   Future<void> abandonAudioFocus() async => calls.add('abandonAudioFocus');
 
   @override
+  Future<bool> openBatterySettings() async {
+    calls.add('openBatterySettings');
+    return true;
+  }
+
+  @override
   Future<StorageSpace?> getStorageSpace(String path) async => space;
 
   @override
