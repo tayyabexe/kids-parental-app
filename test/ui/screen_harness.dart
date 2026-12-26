@@ -7,7 +7,8 @@ import 'package:kids_cartoon_hub/core/services/fakes/fake_backend.dart';
 import 'package:kids_cartoon_hub/core/services/fakes/fake_overrides.dart';
 import 'package:kids_cartoon_hub/core/services/fakes/in_memory_secure_storage.dart';
 import 'package:kids_cartoon_hub/core/services/services.dart';
-import 'package:kids_cartoon_hub/features/auth/data/parent_security_service.dart' show WallSecurityClock;
+import 'package:kids_cartoon_hub/features/auth/data/parent_security_service.dart'
+    show WallSecurityClock;
 import 'package:kids_cartoon_hub/core/theme/parent_theme.dart';
 import 'package:kids_cartoon_hub/features/player/presentation/player_engine.dart';
 import 'package:kids_cartoon_hub/ui/components/thumbnail.dart';
@@ -82,35 +83,51 @@ Future<ScreenEnv> pumpScreen(
 }) async {
   await loadAppFonts();
   setPhoneSize(tester, size: size);
-  final b = backend ?? (seeded ? FakeBackend.seeded(premium: premium) : FakeBackend(premium: premium));
-  final container = ProviderContainer(overrides: [
-    ...fakeServiceOverrides(backend: b, secureStorage: storage),
-    playerEngineFactoryProvider.overrideWithValue(FakePlayerEngine.new),
-  ]);
+  final b =
+      backend ??
+      (seeded
+          ? FakeBackend.seeded(premium: premium)
+          : FakeBackend(premium: premium));
+  final container = ProviderContainer(
+    overrides: [
+      ...fakeServiceOverrides(backend: b, secureStorage: storage),
+      playerEngineFactoryProvider.overrideWithValue(FakePlayerEngine.new),
+    ],
+  );
   addTearDown(container.dispose);
   if (setup != null) {
     await tester.runAsync(() => setup(container, b));
   }
   final router = GoRouter(
     routes: [GoRoute(path: '/', builder: (_, _) => screen)],
-    errorBuilder: (_, s) => Scaffold(body: Center(child: Text('route:${s.uri}'))),
+    errorBuilder: (_, s) =>
+        Scaffold(body: Center(child: Text('route:${s.uri}'))),
   );
   addTearDown(router.dispose);
-  await tester.pumpWidget(UncontrolledProviderScope(
-    container: container,
-    child: screenshotFrame(MediaQuery(
-      data: MediaQueryData(size: size, textScaler: TextScaler.linear(textScale)),
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        theme: ParentTheme.themeData,
-        routerConfig: router,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: screenshotFrame(
+        MediaQuery(
+          data: MediaQueryData(
+            size: size,
+            textScaler: TextScaler.linear(textScale),
+          ),
+          child: MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            theme: ParentTheme.themeData,
+            routerConfig: router,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
+          ),
         ),
       ),
-    )),
-  ));
+    ),
+  );
   // Let fake streams deliver.
   for (var i = 0; i < 6; i++) {
     await tester.pump(settle ~/ 6);
@@ -128,7 +145,11 @@ Future<void> finish(WidgetTester tester, ScreenEnv env) async {
 /// Secure storage that already holds PIN 1234 (and onboarding done).
 Future<InMemorySecureStorage> storageWithPin() async {
   final storage = InMemorySecureStorage();
-  final svc = ParentSecurityService(storage, const WallSecurityClock(), fastTestHasher);
+  final svc = ParentSecurityService(
+    storage,
+    const WallSecurityClock(),
+    fastTestHasher,
+  );
   await svc.setupPin(pin: '1234', hint: 'test hint');
   await svc.setOnboardingComplete();
   return storage;
