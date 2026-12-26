@@ -1,13 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/services/parent_access.dart';
+import '../../../core/services/providers.dart';
 import '../data/parent_security_service.dart';
 
 // ---------------------------------------------------------------------------
 // Provider for ParentSecurityService
 // ---------------------------------------------------------------------------
 
+/// PIN storage and verification. Override in tests with an in-memory
+/// storage (see `InMemorySecureStorage` in core/services/fakes) and
+/// `PinHasher(iterations: 1000, useIsolate: false)` for speed.
 final parentSecurityServiceProvider = Provider<ParentSecurityService>((ref) {
-  return ParentSecurityService();
+  return ParentSecurityService(
+    ParentSecurityService.defaultStorage,
+    NativeSecurityClock(ref.watch(nativeBridgeProvider)),
+  );
 });
 
 // ---------------------------------------------------------------------------
@@ -35,6 +43,7 @@ class AuthState {
     this.remainingLockoutSeconds = 0,
     this.showHint = false,
     this.errorMessage,
+    this.attemptsBeforeLockout = ParentSecurityService.maxAttemptsBeforeLockout,
   });
 
   final AuthStatus status;
@@ -42,6 +51,9 @@ class AuthState {
   final int remainingLockoutSeconds;
   final bool showHint;
   final String? errorMessage;
+
+  /// Wrong tries left before the next cooldown.
+  final int attemptsBeforeLockout;
 
   AuthState copyWith({
     AuthStatus? status,
@@ -96,7 +108,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
 
   /// Attempt PIN verification. Updates state to reflect result.
   Future<bool> verifyPin(String pin) async {
-    state = const AsyncLoading();
+    state = const AsyncLoading<AuthState>().copyWithPrevious(state);
     final current = await AsyncValue.guard(() => _service.verifyPin(pin));
 
     if (current.hasError) {
@@ -108,13 +120,19 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     switch (result) {
       case PinVerifySuccess():
         state = const AsyncData(AuthState(status: AuthStatus.authenticated));
+        ref.read(parentSessionProvider.notifier).unlock();
         return true;
 
-      case PinVerifyIncorrect(:final failedAttempts, :final showHint):
+      case PinVerifyIncorrect(
+          :final failedAttempts,
+          :final showHint,
+          :final attemptsBeforeLockout
+        ):
         state = AsyncData(AuthState(
           status: AuthStatus.unauthenticated,
           failedAttempts: failedAttempts,
           showHint: showHint,
+          attemptsBeforeLockout: attemptsBeforeLockout,
           errorMessage: 'Incorrect PIN. Try again.',
         ));
         return false;
@@ -128,13 +146,35 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     }
   }
 
-  /// Complete initial PIN setup.
-  Future<void> setupPin({required String pin, required String hint}) async {
-    state = const AsyncLoading();
+  /// Complete initial PIN setup (4 to 6 digits). Unlocks the parent area.
+  Future<void> setupPin({required String pin, String hint = ''}) async {
+    state = const AsyncLoading<AuthState>().copyWithPrevious(state);
     state = await AsyncValue.guard(() async {
       await _service.setupPin(pin: pin, hint: hint);
       return const AuthState(status: AuthStatus.authenticated);
     });
+    if (state.hasValue) ref.read(parentSessionProvider.notifier).unlock();
+  }
+
+  /// Re-reads the cooldown (call every second on a locked-out PIN screen).
+  Future<void> refreshLockout() async {
+    final remaining = await _service.getRemainingLockoutSeconds();
+    final current = state.valueOrNull;
+    if (remaining > 0) {
+      state = AsyncData(AuthState(
+        status: AuthStatus.lockedOut,
+        remainingLockoutSeconds: remaining,
+        failedAttempts: current?.failedAttempts ?? 0,
+        showHint: current?.showHint ?? true,
+      ));
+    } else if (current?.status == AuthStatus.lockedOut) {
+      state = AsyncData(AuthState(
+        status: AuthStatus.unauthenticated,
+        failedAttempts: current?.failedAttempts ?? 0,
+        showHint: current?.showHint ?? true,
+        attemptsBeforeLockout: 1,
+      ));
+    }
   }
 
   /// Change the existing PIN after verifying the current one.
@@ -143,7 +183,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     required String newPin,
     String? newHint,
   }) async {
-    state = const AsyncLoading();
+    state = const AsyncLoading<AuthState>().copyWithPrevious(state);
     final result = await AsyncValue.guard(() => _service.changePin(
           currentPin: currentPin,
           newPin: newPin,
@@ -157,6 +197,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
 
     if (result.value == true) {
       state = const AsyncData(AuthState(status: AuthStatus.authenticated));
+      ref.read(parentSessionProvider.notifier).unlock();
       return true;
     } else {
       state = const AsyncData(AuthState(
@@ -170,6 +211,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
   /// Log the parent out of the current session.
   void signOut() {
     state = const AsyncData(AuthState(status: AuthStatus.unauthenticated));
+    ref.read(parentSessionProvider.notifier).lock();
   }
 
   /// Retrieve the stored hint text.
