@@ -1,99 +1,85 @@
 # Kids Cartoon Hub: Project Status
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
-A parent-controlled, offline-first Android app. A parent adds video links in a PIN-locked Parent Dashboard. The app downloads each video into app-private storage. Children watch only those approved videos in a separate Kids Dashboard, with a session timer and a volume ceiling.
+A parent-controlled, offline-first Android app. A parent adds video links (or imports videos from the phone) in a PIN-locked Parent area. The app downloads each video into app-private storage. Children watch only those approved videos in a separate Kids area, with a session timer and a volume ceiling. Premium is unlocked with Google Play Billing, only inside the parent area.
 
-Stack: Flutter (Dart) + Kotlin platform channels, Riverpod, Drift (SQLite), flutter_secure_storage. Android only, API 26+.
+Stack: Flutter 3.50 (Dart 3.14) + Kotlin platform channels, Riverpod 2, go_router, Drift (SQLite), flutter_secure_storage, background_downloader (WorkManager), video_player (ExoPlayer), in_app_purchase. Android only, API 26+, target 36.
 
 ## Overall progress
 
 | Phase | What it delivers | Status |
 |---|---|---|
-| 1. Foundation, local database, parent security | Project setup, two themes, Drift database, file storage, PIN system | **About 90% done.** Code and tests written; PIN screens not yet connected to app navigation |
-| 2. Background downloads and content management | Add URL, validate it, WorkManager download, notifications, edit metadata | **Not started** |
-| 3. Native video player and volume cap | Media3/ExoPlayer player, child controls, resume, AudioManager cap | **Not started** |
-| 4. Kids dashboard | Featured row, Continue Watching, categories, recommendations UI | **Not started** (recommendation engine logic exists) |
-| 5. Session timer and kiosk mode | Tamper-resistant timer, immersive lock, Screen Time Over screen | **Not started** |
-| New: modern UI restyle | Apply `design/modern-ui-2026` to every screen | **Not started** |
-| New: monetization | Free tier plus Premium unlock through Google Play Billing | **Not started** |
+| 1. Foundation, database, parent security | Routing, two themes, Drift v2, storage, PIN | **Done** |
+| 2. Downloads and content management | Add URL, HEAD check, YouTube explanation, WorkManager downloads, notifications, metadata, import from phone | **Done** (code + tests; device check pending) |
+| 3. Player and volume cap | ExoPlayer player, child controls, resume, AudioManager ceiling, volume keys | **Done** (device check pending) |
+| 4. Kids dashboard | Featured hero, Continue Watching, categories, favourites, recommendation ordering | **Done** |
+| 5. Session timer and kiosk | elapsedRealtime + boot-count timer, immersive lock, PIN exit, Lock Task detection, Screen Time Over | **Done** (device check pending) |
+| Modern UI restyle | design/modern-ui-2026 on every screen (Themes A, B, C) | **Done**, see docs/screenshots |
+| Monetization | Free tier + Premium (monthly, yearly, lifetime) via Play Billing | **Done** in code; needs Play Console products and a test-track check |
+| Release | Icon, splash, signed build config, listing, privacy policy, Families checklist | **Done**, see docs/RELEASE.md; the signing key is yours to create |
 
-Roughly **20% of the full app** is built: the data and security foundations exist, but there is no user-facing flow yet. Launching the app today shows a placeholder "theme tracer" screen with a button that switches between the Parent and Kids themes.
+All 197 unit, widget and flow tests pass. `flutter analyze` reports no errors or warnings.
 
-## Phase 1 in detail
+## What works now
 
-### Plan 01-01: scaffolding and dual themes (committed, `77f2990`)
-- Flutter project `kids_cartoon_hub`, Android package `com.kidscartoon.hub.kids_cartoon_hub`, `minSdk 26`.
-- Manifest permissions: `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `POST_NOTIFICATIONS`.
-- `MainActivity.kt` registers the platform channel `com.kidscartoon.hub/native` (stub only, no native methods yet).
-- `lib/core/theme/`: `parent_theme.dart` (Material 3 slate/indigo), `kids_theme.dart` (amber/teal, 56dp touch targets), `theme_provider.dart` (Riverpod switch). **These themes predate the design reference and must be replaced.**
+**Parent (Theme A: grey bento, cobalt accent)**
+- Dashboard: Kids Mode card, ready and downloading counts, today's watch time gauge, storage bar, free-plan usage, Premium card, categories.
+- Library with search and category filters; video detail (title, category, favourite, approval, thumbnail choose or regenerate, delete that removes file and rows).
+- Add video: http/https check, HEAD request with ranged-GET fallback (size, type, reachability, suggested title), free-space and duplicate checks (URL and SHA-256), YouTube/Shorts detection with a clear explanation, import from phone through the system picker (no storage permission).
+- Downloads: background WorkManager jobs with progress and "Cartoon downloaded successfully. Ready to watch!" notifications, 5 retries with backoff, pause, resume, cancel, retry.
+- Session setup: 15m to 2h or custom, max volume with preview, autoplay-next (off by default), Level 1 / Level 2 kiosk detection, battery-settings tip for Infinix/Tecno.
+- Settings: change PIN, profiles and schedules (Premium), restore purchases, privacy text, hidden component gallery (long-press the version row).
+- Reports (Premium): watch time by day, category and video from real data.
 
-### Plan 01-02: database, storage, recommendations (written, committed in this push)
-- `lib/core/database/tables.dart`: tables `Videos`, `Categories`, `PlaybackHistory`, `ParentSettings`, `RecommendationMetrics`.
-- `app_database.dart` seeds 5 categories: educational, animals, adventure, comedy, favorites.
-- DAOs: `CategoryDao`, `VideoDao` (CRUD, watch progress, cascading delete). Generated `.g.dart` files are present.
-- `lib/core/storage/storage_service.dart`: `/videos/`, `/thumbnails/`, `/cache/` under app-private external storage; free-space check; delete; missing/corrupt file scan.
-- `lib/features/recommendations/domain/`: `RecommendationEngine` interface and `LocalRuleRecommendationEngine` (ranks by favourite, watch count, recency; filters unapproved).
-- Gap against requirements: there is **no `DownloadTasks` table** yet (required by DATA-01 and DOWN-02). Add it in Phase 2.
+**Onboarding, PIN and paywall (Theme B: dark violet glow)**
+- Three calm onboarding pages, then mandatory PIN setup (4 to 6 digits, confirm, optional hint).
+- PIN stored only as a PBKDF2-HMAC-SHA256 hash (120k iterations, random salt) in secure storage; old hashes upgrade on the next correct PIN; 30 s cooldown after 5 wrong tries, doubling, capped at 15 min.
+- Paywall inside the parent area only: store prices, billing period, renewal text, Restore, "Not now", store-unavailable state. No dark patterns.
 
-### Plan 01-03: parent PIN security (written, not yet verified against the plan; committed in this push)
-- `lib/features/auth/data/parent_security_service.dart`: salted hash of the PIN in flutter_secure_storage, attempt counting and cooldown.
-- `lib/features/auth/presentation/auth_notifier.dart`: Riverpod state for setup, verify, change, lockout.
-- Screens and widgets: `pin_setup_screen.dart`, `pin_change_screen.dart`, `masked_keypad.dart`, `pin_gate_dialog.dart`.
-- Tests: `parent_security_test.dart`, `auth_notifier_test.dart`, `pin_gate_widget_test.dart`.
-- Missing: no `01-03-SUMMARY.md`; screens are not reachable from `main.dart`; first-launch routing (setup PIN, then dashboard) does not exist.
+**Kids (Theme C: playful gradient posters)**
+- Hero featured card, category bubbles, Keep watching with progress, Favourites, More cartoons. No settings, links, prices or URL fields.
+- Landscape player with huge auto-hiding controls (play/pause, minus and plus 10 s, home), a child volume slider mapped to the parent ceiling, resume, optional autoplay next, pause on audio-focus loss (calls are never blocked).
+- A soft time ring instead of a countdown; friendly "Screen time is over" and "Sleep time" screens that only the parent PIN unlocks. Parent exit: long-press the faint lock corner, then PIN.
 
-### Tests and analysis
-- Test files: database, storage, theme, recommendation engine, parent security, auth notifier, PIN gate widget, smoke widget test.
-- The 01-02 summary records 16/16 tests passing on 2026-11-09. A fresh run at the time of this push: see the "Verification at push" note at the bottom.
+**Native (Kotlin)**: volume ceiling that clamps any change and the hardware keys, immersive sticky mode re-applied on focus, Lock Task when a device policy allows it, audio focus events, elapsedRealtime and boot count, free space, thumbnail and duration via MediaMetadataRetriever.
 
-## Requirements coverage
+## Not verified yet (needs a real phone)
 
-| Area | IDs | Status |
-|---|---|---|
-| Parent auth | AUTH-01 to AUTH-05 | Logic and screens written; not wired into navigation |
-| Content ingestion | CONT-01 to CONT-05 | Not started |
-| Downloads | DOWN-01 to DOWN-05 | Not started |
-| Database and storage | DATA-01 to DATA-04 | Done except `DownloadTasks` table |
-| Playback | PLAY-01 to PLAY-05 | Not started |
-| Volume cap | VOLM-01 to VOLM-03 | Not started |
-| Kids dashboard | KIDS-01 to KIDS-05 | Not started |
-| Recommendations | RECO-01 to RECO-03 | Engine done (RECO-01, RECO-03); UI ranking (RECO-02) not started |
-| Session timer | SESS-01 to SESS-04 | Not started |
-| Restrictions | REST-01 to REST-04 | Not started |
+Background download behaviour on Infinix/Tecno, notifications, ExoPlayer playback, volume clamping and immersive mode on OEM skins, Lock Task, thumbnail generation, and real purchases (need a Play internal test track). docs/RELEASE.md section 7 lists the test pass.
 
-Full text of every requirement: `.planning/REQUIREMENTS.md`. Phase goals and success criteria: `.planning/ROADMAP.md`.
+## Known limits and risks
 
-## Important product decision: YouTube links
+- Purchases are not checked by a server (the app is offline by design), so a rooted phone could fake Premium.
+- The bedtime schedule uses the phone's clock, so changing the time could get around it. The session timer itself is not affected.
+- Level 2 (Lock Task) only works if a separate device-management app allows it; the app does not make itself a device admin.
 
-The original idea was to paste a YouTube link and have the video downloaded automatically. The project deliberately **does not** do this (CONT-03): downloading YouTube videos breaks YouTube's Terms of Service, and Google Play removes apps that do it. A monetized app on the Play Store cannot ship it.
+## YouTube links
 
-What the app does instead:
-- Downloads any **direct** video file link (MP4, WebM, and similar) the parent is allowed to use.
-- Detects YouTube and Shorts links and explains clearly to the parent why they cannot be saved.
-- Possible later additions: import videos already on the phone (parent picks files), and allowlisted sources with download rights.
+The app does **not** download YouTube videos (CONT-03): it breaks YouTube's Terms of Service and gets apps removed from Play. YouTube and Shorts links are detected and explained. Direct video links and videos already on the phone are supported.
 
-## Where things are in the repo
+## Your steps before release
+
+1. Create an upload key and `android/key.properties` (docs/RELEASE.md section 2). Never commit them.
+2. In Play Console create `premium_monthly`, `premium_yearly` (subscriptions) and `premium_lifetime` (one-time), add license testers, upload to an internal test track, test purchases.
+3. Fill in Target audience (Families), Data safety (no data collected), the foreground-service declaration, and host the privacy policy.
+4. Run the device test pass.
+
+## Where things are
 
 ```
-.planning/            Project brief, requirements, roadmap, state, phase plans
-design/modern-ui-2026/  UI design reference (DESIGN.md, tokens.css, screenshots)
-docs/IMPLEMENTATION_PROMPT.md  Instructions for continuing the build
-lib/core/             database, storage, theme
-lib/features/auth/    PIN security
-lib/features/recommendations/  ranking engine
-test/                 unit and widget tests
-android/              native Android project (Kotlin MainActivity)
+lib/app/                 router (PIN-gated parent area, kids shell), app shell
+lib/core/theme/          tokens and Themes A, B, C
+lib/ui/components/       design system components
+lib/core/services/       service interfaces, real implementations (impl/), test fakes (fakes/)
+lib/core/database/       Drift schema v2 and migration
+lib/core/native/         Dart side of the Kotlin bridge
+lib/features/*/presentation/  screens
+android/app/src/main/kotlin/  MainActivity, VolumeController, KioskController, AudioFocusController, MediaTools
+docs/SERVICE_CONTRACT.md interfaces and providers
+docs/UX_RESEARCH.md      kids-app, parental-dashboard and Families policy research
+docs/RELEASE.md          build, signing, Play Console, listing, privacy policy, Families checklist
+docs/screenshots/        renders of every screen (also at 200% text size)
 ```
 
-## Next steps
-
-See `docs/IMPLEMENTATION_PROMPT.md`. In order:
-1. Finish Phase 1: verify 01-03, wire first-launch routing, write the summary.
-2. Replace both themes with the design-reference tokens and shared components.
-3. Phases 2, 3, 5 (core functionality), then Phase 4 (kids dashboard UI).
-4. Monetization (Premium through Google Play Billing, behind the parent gate).
-5. Release build, store listing, Play Families policy checklist.
-
-## Verification at push (2026-12-26)
-A fresh `flutter analyze` / `flutter test` run did not complete on this machine: the `flutter` command stalled before producing output, so it was stopped. The last recorded result is 16/16 tests passing (2026-11-09, from the 01-02 summary), which predates the 01-03 auth tests. Re-run both before starting new work.
+Regenerate screenshots: `flutter test test/ui --dart-define=SCREENSHOTS=true`. Regenerate launcher icons: `flutter test test/ui/app_icon_test.dart --dart-define=ICONS=true`.
