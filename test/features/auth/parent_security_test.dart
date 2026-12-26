@@ -127,10 +127,8 @@ void main() {
 
       expect(await svc.isPinConfigured(), isTrue);
 
-      // Verify reading all keys — the raw PIN should not appear in any value
-      final storage = _FakeSecureStorage();
-      // We use a fresh service wrapping the same storage to read internals
-      // indirectly: a correct PIN verify must succeed.
+      // A correct PIN verify must succeed (hash-only storage is checked in
+      // pbkdf2_test.dart).
       final result = await svc.verifyPin(pin);
       expect(result, isA<PinVerifySuccess>());
     });
