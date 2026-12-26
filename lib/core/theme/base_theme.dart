@@ -93,6 +93,8 @@ ThemeData buildHubThemeData(HubTheme hub, Brightness brightness) {
         elevation: 0,
         pressedElevation: 0,
       ),
+      tickMarkShape: SliderTickMarkShape.noTickMark,
+      showValueIndicator: ShowValueIndicator.onDrag,
       valueIndicatorColor: hub.surfaceDark,
       valueIndicatorTextStyle: t.label.copyWith(color: hub.onSurfaceDark),
     ),

@@ -1,184 +1,137 @@
-import 'package:kids_cartoon_hub/ui/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kids_cartoon_hub/features/auth/presentation/auth_notifier.dart';
-import 'package:kids_cartoon_hub/features/auth/presentation/widgets/masked_keypad.dart';
+import 'package:kids_cartoon_hub/core/services/fakes/fake_overrides.dart';
+import 'package:kids_cartoon_hub/core/services/fakes/in_memory_secure_storage.dart';
+import 'package:kids_cartoon_hub/core/services/services.dart';
+import 'package:kids_cartoon_hub/core/theme/hub_theme.dart';
+import 'package:kids_cartoon_hub/core/theme/theme_provider.dart';
+import 'package:kids_cartoon_hub/features/auth/presentation/screens/pin_gate_screen.dart';
 import 'package:kids_cartoon_hub/features/auth/presentation/screens/pin_setup_screen.dart';
+import 'package:kids_cartoon_hub/features/auth/presentation/widgets/masked_keypad.dart';
+import 'package:kids_cartoon_hub/ui/material.dart';
+
+import '../../ui/screen_harness.dart';
+
+Widget _glow(Widget child) => MaterialApp(
+      home: HubThemeScope(variant: HubVariant.glow, child: Scaffold(body: child)),
+    );
+
+Future<void> _type(WidgetTester tester, String digits, {bool confirm = true}) async {
+  for (final d in digits.split('')) {
+    await tester.tap(find.text(d));
+    await tester.pump();
+  }
+  if (confirm && digits.length < 6) {
+    await tester.tap(find.bySemanticsLabel('Confirm'));
+    await tester.pump();
+  }
+  await tester.pump(const Duration(milliseconds: 50));
+}
 
 void main() {
-  group('MaskedKeypad widget', () {
-    testWidgets('renders all 10 digit keys', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MaskedKeypad(onKeyTap: (_) {}),
-          ),
-        ),
-      );
-
-      for (final digit in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) {
-        expect(find.text(digit), findsOneWidget);
+  group('MaskedKeypad (Theme B)', () {
+    testWidgets('renders all digits, clear and delete', (tester) async {
+      await tester.pumpWidget(_glow(MaskedKeypad(onKeyTap: (_) {})));
+      for (final d in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) {
+        expect(find.text(d), findsOneWidget);
       }
-    });
-
-    testWidgets('renders backspace and clear keys', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MaskedKeypad(onKeyTap: (_) {}),
-          ),
-        ),
-      );
       expect(find.text('CLR'), findsOneWidget);
       expect(find.byIcon(Icons.backspace_outlined), findsOneWidget);
     });
 
-    testWidgets('fires onKeyTap with digit value when digit tapped',
-        (tester) async {
-      String? tapped;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MaskedKeypad(onKeyTap: (k) => tapped = k),
-          ),
-        ),
-      );
+    testWidgets('fires key values and respects enabled', (tester) async {
+      final keys = <String>[];
+      await tester.pumpWidget(_glow(MaskedKeypad(onKeyTap: keys.add)));
       await tester.tap(find.text('7'));
-      expect(tapped, equals('7'));
-    });
-
-    testWidgets('fires onKeyTap("backspace") when backspace tapped',
-        (tester) async {
-      String? tapped;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MaskedKeypad(onKeyTap: (k) => tapped = k),
-          ),
-        ),
-      );
       await tester.tap(find.byIcon(Icons.backspace_outlined));
-      expect(tapped, equals('backspace'));
-    });
-
-    testWidgets('fires onKeyTap("clear") when CLR tapped', (tester) async {
-      String? tapped;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MaskedKeypad(onKeyTap: (k) => tapped = k),
-          ),
-        ),
-      );
       await tester.tap(find.text('CLR'));
-      expect(tapped, equals('clear'));
-    });
+      expect(keys, ['7', 'backspace', 'clear']);
 
-    testWidgets('does not fire onKeyTap when disabled', (tester) async {
-      bool fired = false;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MaskedKeypad(
-              onKeyTap: (_) => fired = true,
-              enabled: false,
-            ),
-          ),
-        ),
-      );
+      keys.clear();
+      await tester.pumpWidget(_glow(MaskedKeypad(onKeyTap: keys.add, enabled: false)));
       await tester.tap(find.text('5'));
-      expect(fired, isFalse);
+      expect(keys, isEmpty);
     });
 
-    testWidgets('each key button is at least 56dp tall', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MaskedKeypad(onKeyTap: (_) {}),
-          ),
-        ),
-      );
-      // Find each digit button and check render box height
-      for (final digit in ['1', '5', '9', '0']) {
-        final element = tester.element(find.text(digit));
-        final box = element.renderObject;
-        // The SizedBox ancestor should enforce >= 56dp
-        // Walk up to find the SizedBox render box
-        RenderObject? current = box;
-        bool foundLargeBox = false;
-        while (current != null) {
-          if (current is RenderBox && current.size.height >= 56.0) {
-            foundLargeBox = true;
+    testWidgets('keys are at least 56dp', (tester) async {
+      await tester.pumpWidget(_glow(MaskedKeypad(onKeyTap: (_) {})));
+      for (final d in ['1', '5', '9', '0']) {
+        RenderObject? r = tester.element(find.text(d)).renderObject;
+        var ok = false;
+        while (r != null) {
+          if (r is RenderBox && r.size.height >= 56) {
+            ok = true;
             break;
           }
-          current = current.parent;
+          r = r.parent;
         }
-        expect(foundLargeBox, isTrue,
-            reason: 'Key "$digit" should have a touch target >= 56dp');
+        expect(ok, isTrue, reason: 'key $d');
       }
     });
   });
 
-  group('PinSetupScreen widget', () {
-    testWidgets('renders Step 1 heading on initial load', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: const PinSetupScreen(),
-          ),
-        ),
-      );
-      expect(find.text('Create Your Parent PIN'), findsOneWidget);
+  group('PinSetupScreen', () {
+    testWidgets('create, confirm, finish stores the PIN (AUTH-01/02)', (tester) async {
+      var done = false;
+      final storage = InMemorySecureStorage();
+      final env = await pumpScreen(tester, PinSetupScreen(onSetupComplete: () => done = true),
+          storage: storage, seeded: false);
+      expect(find.textContaining('parent PIN', findRichText: true), findsOneWidget);
+      await _type(tester, '2468');
+      expect(find.textContaining('once more', findRichText: true), findsOneWidget);
+      await _type(tester, '2468');
+      expect(find.text('Finish setup'), findsOneWidget);
+      await tester.tap(find.text('Finish setup'));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pump();
+      expect(done, isTrue);
+      expect(env.read(authNotifierProvider).valueOrNull?.status, AuthStatus.authenticated);
+      final stored = await tester.runAsync(() => storage.readAll());
+      expect(stored!.values.any((v) => v.contains('2468')), isFalse, reason: 'PIN must never be stored in plain text');
+      await finish(tester, env);
     });
 
-    testWidgets('progresses from step 1 to step 2 after entering 4 digits',
-        (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: const PinSetupScreen(),
-          ),
-        ),
-      );
-
-      // Enter 4 digits
-      for (final digit in ['1', '2', '3', '4']) {
-        await tester.tap(find.text(digit));
-        await tester.pump();
-      }
-      await tester.pump();
-
-      expect(find.text('Confirm Your PIN'), findsOneWidget);
+    testWidgets('mismatch returns to step 1 with a message', (tester) async {
+      final env = await pumpScreen(tester, const PinSetupScreen(), seeded: false);
+      await _type(tester, '1234');
+      await _type(tester, '5678');
+      expect(find.textContaining('did not match'), findsOneWidget);
+      expect(find.textContaining('parent PIN', findRichText: true), findsOneWidget);
+      await finish(tester, env);
     });
 
-    testWidgets('shows error and returns to step 1 on PIN mismatch',
-        (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: const PinSetupScreen(),
-          ),
-        ),
-      );
+    testWidgets('six digits submit without the confirm key', (tester) async {
+      final env = await pumpScreen(tester, const PinSetupScreen(), seeded: false);
+      await _type(tester, '123456', confirm: false);
+      expect(find.textContaining('once more', findRichText: true), findsOneWidget);
+      await finish(tester, env);
+    });
+  });
 
-      // Enter '1234' on step 1
-      for (final d in ['1', '2', '3', '4']) {
-        await tester.tap(find.text(d));
+  group('PinGateScreen (AUTH-03/04)', () {
+    testWidgets('wrong PIN shows an error; right PIN unlocks', (tester) async {
+      final env = await pumpScreen(tester, const PinGateScreen(), storage: await storageWithPin());
+      await _type(tester, '9999');
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+      expect(find.textContaining('Wrong PIN'), findsOneWidget);
+      await _type(tester, '1234');
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+      expect(env.read(parentUnlockedProvider), isTrue);
+      await finish(tester, env);
+    });
+
+    testWidgets('five wrong tries lock the keypad with a countdown', (tester) async {
+      final env = await pumpScreen(tester, const PinGateScreen(), storage: await storageWithPin());
+      for (var i = 0; i < 5; i++) {
+        await _type(tester, '0000');
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
         await tester.pump();
       }
-      await tester.pump();
-
-      // Enter '5678' on step 2 (mismatch)
-      for (final d in ['5', '6', '7', '8']) {
-        await tester.tap(find.text(d));
-        await tester.pump();
-      }
-      await tester.pump();
-
-      // Should show mismatch error and go back to step 1
-      expect(find.textContaining('do not match'), findsOneWidget);
-      expect(find.text('Create Your Parent PIN'), findsOneWidget);
+      expect(find.textContaining('Too many tries'), findsOneWidget);
+      await finish(tester, env);
     });
   });
 }
-

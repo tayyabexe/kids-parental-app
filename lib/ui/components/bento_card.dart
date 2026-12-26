@@ -21,7 +21,12 @@ class BentoCard extends StatelessWidget {
     this.padding,
     this.child,
     this.semanticLabel,
+    this.subtleArrow = false,
   });
+
+  /// Light grey arrow instead of the solid black one (stat tiles, where
+  /// several sit side by side).
+  final bool subtleArrow;
 
   final IconData? icon;
   final String? title;
@@ -55,6 +60,7 @@ class BentoCard extends StatelessWidget {
               chip: chip,
               onArrow: onArrow,
               arrowLabel: arrowLabel ?? title ?? 'Open',
+              subtleArrow: subtleArrow,
             ),
           if (hasHeader && child != null) const SizedBox(height: HubSpace.md),
           ?child,
@@ -94,6 +100,7 @@ class BentoHeader extends StatelessWidget {
     this.chip,
     this.onArrow,
     this.arrowLabel = 'Open',
+    this.subtleArrow = false,
   });
 
   final IconData? icon;
@@ -101,6 +108,7 @@ class BentoHeader extends StatelessWidget {
   final StatusChip? chip;
   final VoidCallback? onArrow;
   final String arrowLabel;
+  final bool subtleArrow;
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +137,11 @@ class BentoHeader extends StatelessWidget {
           const Spacer(),
         if (onArrow != null) ...[
           const SizedBox(width: HubSpace.xs),
-          ArrowButton(onPressed: onArrow!, semanticLabel: arrowLabel),
+          ArrowButton(
+            onPressed: onArrow!,
+            semanticLabel: arrowLabel,
+            subtle: subtleArrow,
+          ),
         ],
       ],
     );
@@ -166,11 +178,13 @@ class ArrowButton extends StatelessWidget {
     required this.onPressed,
     required this.semanticLabel,
     this.icon = Icons.north_east_rounded,
+    this.subtle = false,
   });
 
   final VoidCallback onPressed;
   final String semanticLabel;
   final IconData icon;
+  final bool subtle;
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +195,7 @@ class ArrowButton extends StatelessWidget {
       label: semanticLabel,
       excludeSemantics: true,
       child: Material(
-        color: c.arrowBg,
+        color: subtle ? c.iconBg : c.arrowBg,
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -189,7 +203,7 @@ class ArrowButton extends StatelessWidget {
           child: SizedBox(
             width: hub.minTouch,
             height: hub.minTouch,
-            child: Icon(icon, size: 20, color: c.arrowFg),
+            child: Icon(icon, size: 20, color: subtle ? c.fg : c.arrowFg),
           ),
         ),
       ),
@@ -276,6 +290,7 @@ class StatTile extends StatelessWidget {
       onTap: onTap,
       onArrow: onTap,
       arrowLabel: label,
+      subtleArrow: true,
       semanticLabel: '$label $value${unit == null ? '' : ' $unit'}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

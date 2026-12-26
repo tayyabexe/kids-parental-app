@@ -39,6 +39,23 @@ IconData categoryIcon(String? key) {
   }
 }
 
+/// Height of a horizontal row of [KidsCategoryBubble]s (grows with text size).
+double kidsBubbleRowHeight(BuildContext context, {double size = 84}) {
+  final hub = HubTheme.of(context);
+  final line =
+      MediaQuery.textScalerOf(context).scale(hub.text.label.fontSize!) * 1.4;
+  return size + 6 + line + 6;
+}
+
+/// Height of a horizontal row of [KidsVideoCard]s of [width] (grows with
+/// text size).
+double kidsCardRowHeight(BuildContext context, {double width = 220}) {
+  final hub = HubTheme.of(context);
+  final line =
+      MediaQuery.textScalerOf(context).scale(hub.text.body.fontSize!) * 1.45;
+  return width * 11 / 16 + HubSpace.xs + line + 6;
+}
+
 /// Big round kids button (player controls, exits). At least 64dp.
 class KidsRoundButton extends StatelessWidget {
   const KidsRoundButton({
@@ -65,7 +82,7 @@ class KidsRoundButton extends StatelessWidget {
       label: semanticLabel,
       excludeSemantics: true,
       child: Material(
-        color: accent ? hub.accent : hub.surfaceDark.withValues(alpha: 0.55),
+        color: accent ? hub.accent : hub.ink.withValues(alpha: 0.2),
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

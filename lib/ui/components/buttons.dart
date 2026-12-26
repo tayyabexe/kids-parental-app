@@ -127,7 +127,11 @@ class PillButton extends StatelessWidget {
                 horizontal: hub.isKids ? HubSpace.xl : HubSpace.lg,
                 vertical: HubSpace.sm,
               ),
-              child: Center(widthFactor: expand ? null : 1, child: content),
+              child: Center(
+                widthFactor: expand ? null : 1,
+                heightFactor: 1,
+                child: content,
+              ),
             ),
           ),
         ),

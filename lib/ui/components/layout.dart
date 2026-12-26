@@ -36,6 +36,7 @@ class HubScaffold extends StatelessWidget {
           top: safeTop,
           bottom: bottom == null,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ?header,
               Expanded(child: body),
