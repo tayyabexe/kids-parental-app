@@ -34,3 +34,4 @@ final currentThemeProvider = Provider<ThemeData>((ref) {
       return KidsTheme.themeData;
   }
 });
+

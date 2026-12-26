@@ -1,17 +1,10 @@
-# kids_cartoon_hub
+# Kids Cartoon Hub
 
-A new Flutter project.
+Parent-controlled, offline-first Android app for children's video watching. Parents add direct video links behind a PIN; the app downloads them and children watch only approved videos, with a session timer and a volume ceiling.
 
-## Getting Started
+- Current progress: [STATUS.md](STATUS.md)
+- How to continue the build: [docs/IMPLEMENTATION_PROMPT.md](docs/IMPLEMENTATION_PROMPT.md)
+- UI design reference: [design/modern-ui-2026/DESIGN.md](design/modern-ui-2026/DESIGN.md)
+- Requirements and roadmap: [.planning/](.planning/)
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Flutter + Kotlin, Riverpod, Drift (SQLite). Android 8.0+.

@@ -1,0 +1,50 @@
+/* Modern UI tokens. Hex values marked [m] were measured from screenshots of the posts
+   (expect small JPEG shifts); everything else is a recommendation. See DESIGN.md. */
+:root {
+  /* Theme A: soft-grey bento dashboard (ZTRUCT, @sogaso) */
+  --canvas: #d8d8d8;          /* [m] page behind cards */
+  --card: #ffffff;            /* [m] */
+  --card-dark: #000000;       /* [m] */
+  --control: #e8e8e8;         /* [m] approx, pills and icon buttons */
+  --primary: #1442bc;         /* [m] cobalt */
+  --secondary: #a2ccd0;       /* [m] pale teal, data only */
+  --alert: #eb6b20;           /* [m] orange, only for "needs action" */
+  --alert-soft: #fcefe7;      /* [m] */
+  --alert-ink: #a8430a;       /* darker than the post, for readable text */
+  --primary-soft: #e9ebf6;    /* [m] */
+  --ink: #111111;
+  --ink-muted: #5f6066;       /* darker than the post, for readable text */
+  --track: #e4e4e6;
+
+  /* Theme B: dark glow (@suraj.dsgn) */
+  --night: #080810;           /* [m] */
+  --glow-violet: #3828b0;     /* [m] */
+  --glow-lilac: #868fba;      /* [m] */
+  --glow-light: #f8f8f8;      /* [m] */
+
+  /* Theme C: gradient poster (@tamzidul_rahman_riyad) */
+  --poster-top: #4f6bd9;      /* [m] */
+  --poster-bottom: #22388d;   /* [m] */
+  --poster-accent: #fef165;   /* [m] yellow */
+  --bloom-edge: #99abf7;      /* [m] */
+  --bloom-mid: #f1eeff;       /* [m] */
+  --bloom-accent: #b465db;    /* [m] purple */
+  --poster-ink: #303030;      /* [m] */
+
+  --font-ui: "Urbanist", system-ui, sans-serif;
+  --font-neutral: "Inter", system-ui, sans-serif;
+
+  --text-display: clamp(2.5rem, 6vw, 4.5rem);
+  --text-title: clamp(1.75rem, 3vw, 2.5rem);
+  --text-metric: 1.75rem;
+  --text-card: 1rem;
+  --text-body: 1rem;
+  --text-label: .8125rem;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px;
+  --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 64px;
+  --radius-card: 28px;
+  --radius-pill: 999px;
+  --gap-bento: 10px;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}

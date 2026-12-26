@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modern UI reference preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600&family=Outfit:wght@300;400&family=Red+Hat+Display:wght@300;400&family=Inter:wght@300;400;500;600&family=Instrument+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="tokens.css"><style>
+*{box-sizing:border-box}body{margin:0;font:400 var(--text-body)/1.4 var(--font-ui);color:var(--ink);background:var(--canvas)}
+section{padding:var(--space-6) clamp(16px,4vw,48px)}h1,h2,h3,p{margin:0}
+.top{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.pill{background:var(--control);border-radius:var(--radius-pill);padding:10px 16px;font-size:var(--text-label)}
+h1{font-size:var(--text-title);font-weight:400;margin-bottom:20px}
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap-bento)}
+.card{background:var(--card);border-radius:var(--radius-card);padding:20px;min-width:0}.wide{grid-column:span 2}
+.blue{background:var(--primary);color:#fff}.dark{background:var(--card-dark);color:#fff}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:20px}.card h3{font-size:var(--text-card);font-weight:500}
+.go{width:36px;height:36px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;flex:none}.blue .go{background:#ffffff33}
+.badge{font-size:var(--text-label);border-radius:99px;padding:3px 10px;background:var(--primary-soft);color:var(--primary)}.badge.warn{background:var(--alert-soft);color:var(--alert-ink)}.dark .badge{background:#2b2b2b;color:#fff}
+.metric{font-size:var(--text-metric);font-weight:400;font-variant-numeric:tabular-nums}.label{font-size:var(--text-label);color:var(--ink-muted)}.dark .label{color:#b5b5b5}.blue .label{color:#dbe3fa}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:20px}.row{display:flex;justify-content:space-between;margin-bottom:8px}.bar{height:5px;border-radius:9px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;background:var(--c)}
+.gauge{display:flex;align-items:center;gap:28px;flex-wrap:wrap}.gauge svg{width:170px}.list{flex:1;min-width:160px}
+.night{background:radial-gradient(90% 90% at 100% 0,var(--glow-violet),transparent 60%),radial-gradient(90% 75% at 15% 110%,var(--glow-light) 25%,var(--glow-lilac) 60%,transparent),var(--night);color:#fff;font-family:var(--font-neutral);min-height:380px}
+.night h2{font-size:var(--text-display);font-weight:300;letter-spacing:-.035em;line-height:1.08}
+.poster{background:linear-gradient(170deg,var(--poster-top),var(--poster-bottom));color:#fff;min-height:320px;display:flex;align-items:end}.poster h2{font-size:var(--text-display);font-weight:400;letter-spacing:-.03em;line-height:1}.poster b{color:var(--poster-accent);font-weight:600}
+.fonts{background:#fff}.fonts p{font-size:30px;font-weight:300}.fonts .label{font-size:13px;font-weight:400}
+@media(max-width:760px){.bento{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style></head><body>
+<section><div class="top"><span class="pill">North site</span><span class="pill">Today</span><span class="pill">Live</span></div><h1>Operations overview</h1>
+<div class="bento">
+<div class="card wide"><div class="head"><h3>Summary</h3><span class="go">↗</span></div><div class="stats">
+<div><div class="row"><span>Safety</span><span>94%</span></div><div class="bar"><i style="--c:var(--primary);width:94%"></i></div></div>
+<div><div class="row"><span>Staff</span><span>42/46</span></div><div class="bar"><i style="--c:var(--secondary);width:91%"></i></div></div></div></div>
+<div class="card"><div class="head"><h3>Lift 01</h3><span class="badge warn">Maintenance</span></div><p class="label">Next inspection</p><p class="metric">08:00</p></div>
+<div class="card dark"><div class="head"><h3>Vehicle 04</h3><span class="badge">Operational</span></div><p class="label">Operating time</p><p class="metric">04h 32m</p></div>
+<div class="card blue wide"><div class="head"><h3>Compliance</h3><span class="go">↗</span></div><div class="gauge"><svg viewBox="0 0 120 66" role="img" aria-label="97 percent"><path d="M8 60a52 52 0 0 1 104 0" pathLength="100" fill="none" stroke="#fff" stroke-width="3"/><path d="M8 60a52 52 0 0 1 104 0" pathLength="100" fill="none" stroke="var(--alert)" stroke-width="3" stroke-dasharray="0 85 15"/><text x="60" y="56" fill="#fff" font-size="22" text-anchor="middle">97%</text></svg><div class="list"><div class="row"><span>Helmets</span><span>99%</span></div><div class="row"><span>Vests</span><span>98%</span></div></div></div></div>
+</div></section>
+<section class="night"><h2>Quiet type,<br>one soft glow</h2></section>
+<section class="poster"><h2>One idea,<br><b>one accent.</b></h2></section>
+<section class="fonts"><p class="label">Font candidates</p>
+<p style="font-family:Urbanist">Construction monitoring 68.4% Structural <span class="label">Urbanist</span></p>
+<p style="font-family:Outfit">Construction monitoring 68.4% Structural <span class="label">Outfit</span></p>
+<p style="font-family:'Red Hat Display'">Construction monitoring 68.4% Structural <span class="label">Red Hat Display</span></p>
+<p style="font-family:'Instrument Sans';font-weight:400">Every Turn Somewhere New. <span class="label">Instrument Sans</span></p>
+<p style="font-family:Inter">Just follow and comment. Every Turn Somewhere New. <span class="label">Inter</span></p></section>
+</body></html>

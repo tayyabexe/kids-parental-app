@@ -37,3 +37,4 @@ Plan 01-01 successfully established the foundational Flutter Android project (`k
 Proceed to **Wave 2**:
 - `01-02-PLAN.md`: Local Drift SQLite database, app-private storage manager, and recommendation abstraction.
 - `01-03-PLAN.md`: Parent PIN authentication, progressive lockout, and hint recovery system.
+
