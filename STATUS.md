@@ -17,7 +17,7 @@ Stack: Flutter 3.50 (Dart 3.14) + Kotlin platform channels, Riverpod 2, go_route
 | 5. Session timer and kiosk | elapsedRealtime + boot-count timer, immersive lock, PIN exit, Lock Task detection, Screen Time Over | **Done** (device check pending) |
 | Modern UI restyle | design/modern-ui-2026 on every screen (Themes A, B, C) | **Done**, see docs/screenshots |
 | Monetization | Free tier + Premium (monthly, yearly, lifetime) via Play Billing | **Done** in code; needs Play Console products and a test-track check |
-| Release | Icon, splash, signed build config, listing, privacy policy, Families checklist | **Done**, see docs/RELEASE.md; the signing key is yours to create |
+| Release | Icon, splash, signed build config, listing, privacy policy, Families checklist | **Done**: release APK and AAB build (debug-signed until you add your key); see docs/RELEASE.md |
 
 All 197 unit, widget and flow tests pass. `flutter analyze` reports no errors or warnings.
 
