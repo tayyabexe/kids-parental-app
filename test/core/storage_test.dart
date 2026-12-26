@@ -61,6 +61,7 @@ void main() {
           watchCount: 0,
           lastWatchedAt: null,
           createdAt: DateTime.now(),
+          sourceKind: 'url',
         ),
         Video(
           id: 'v_missing',
@@ -78,6 +79,7 @@ void main() {
           watchCount: 0,
           lastWatchedAt: null,
           createdAt: DateTime.now(),
+          sourceKind: 'url',
         ),
       ];
 

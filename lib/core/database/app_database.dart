@@ -13,6 +13,10 @@ part 'app_database.g.dart';
     PlaybackHistory,
     ParentSettingsTable,
     RecommendationMetrics,
+    DownloadTasks,
+    ChildProfiles,
+    WatchEvents,
+    KidsSessions,
   ],
   daos: [
     VideoDao,
@@ -24,7 +28,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   static QueryExecutor _openConnection() {
     return driftDatabase(name: 'kids_cartoon_hub_db');
@@ -87,6 +91,49 @@ class AppDatabase extends _$AppDatabase {
               level2KioskEnabled: const Value(false),
             ),
           );
+          await _seedDefaultProfile();
         },
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            await m.createTable(downloadTasks);
+            await m.createTable(childProfiles);
+            await m.createTable(watchEvents);
+            await m.createTable(kidsSessions);
+            await m.addColumn(videos, videos.sourceKind);
+            await m.addColumn(videos, videos.mimeType);
+            await m.addColumn(videos, videos.errorMessage);
+            await m.addColumn(videos, videos.contentHash);
+            await m.addColumn(playbackHistory, playbackHistory.profileId);
+            await m.addColumn(parentSettingsTable, parentSettingsTable.autoplayNext);
+            await m.addColumn(
+                parentSettingsTable, parentSettingsTable.sessionPresetsJson);
+            await m.addColumn(parentSettingsTable, parentSettingsTable.scheduleJson);
+            await m.addColumn(
+                parentSettingsTable, parentSettingsTable.activeProfileId);
+            await m.addColumn(parentSettingsTable, parentSettingsTable.keepScreenOn);
+            // v1 history ids were '<videoId>_history'; v2 is per profile.
+            await customStatement(
+                "UPDATE playback_history SET id = 'default::' || video_id");
+            // v1 recorded 'completed' for finished downloads; keep that value.
+            await _seedDefaultProfile();
+            // Ensure a settings row exists (older test DBs may lack it).
+            await into(parentSettingsTable).insert(
+                ParentSettingsTableCompanion.insert(id: const Value(1)),
+                mode: InsertMode.insertOrIgnore);
+          }
+        },
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
+
+  Future<void> _seedDefaultProfile() => into(childProfiles).insert(
+        ChildProfilesCompanion.insert(
+          id: 'default',
+          name: 'My child',
+          avatarKey: const Value('fox'),
+          isDefault: const Value(true),
+        ),
+        mode: InsertMode.insertOrIgnore,
       );
 }

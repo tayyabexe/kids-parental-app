@@ -182,6 +182,51 @@ class $VideosTable extends Videos with TableInfo<$VideosTable, Video> {
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _sourceKindMeta = const VerificationMeta(
+    'sourceKind',
+  );
+  @override
+  late final GeneratedColumn<String> sourceKind = GeneratedColumn<String>(
+    'source_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('url'),
+  );
+  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
+    'mimeType',
+  );
+  @override
+  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
+    'mime_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _errorMessageMeta = const VerificationMeta(
+    'errorMessage',
+  );
+  @override
+  late final GeneratedColumn<String> errorMessage = GeneratedColumn<String>(
+    'error_message',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contentHashMeta = const VerificationMeta(
+    'contentHash',
+  );
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+    'content_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -199,6 +244,10 @@ class $VideosTable extends Videos with TableInfo<$VideosTable, Video> {
     watchCount,
     lastWatchedAt,
     createdAt,
+    sourceKind,
+    mimeType,
+    errorMessage,
+    contentHash,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -329,6 +378,36 @@ class $VideosTable extends Videos with TableInfo<$VideosTable, Video> {
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('source_kind')) {
+      context.handle(
+        _sourceKindMeta,
+        sourceKind.isAcceptableOrUnknown(data['source_kind']!, _sourceKindMeta),
+      );
+    }
+    if (data.containsKey('mime_type')) {
+      context.handle(
+        _mimeTypeMeta,
+        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
+      );
+    }
+    if (data.containsKey('error_message')) {
+      context.handle(
+        _errorMessageMeta,
+        errorMessage.isAcceptableOrUnknown(
+          data['error_message']!,
+          _errorMessageMeta,
+        ),
+      );
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(
+        _contentHashMeta,
+        contentHash.isAcceptableOrUnknown(
+          data['content_hash']!,
+          _contentHashMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -398,6 +477,22 @@ class $VideosTable extends Videos with TableInfo<$VideosTable, Video> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      sourceKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_kind'],
+      )!,
+      mimeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime_type'],
+      ),
+      errorMessage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_message'],
+      ),
+      contentHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_hash'],
+      ),
     );
   }
 
@@ -423,6 +518,14 @@ class Video extends DataClass implements Insertable<Video> {
   final int watchCount;
   final DateTime? lastWatchedAt;
   final DateTime createdAt;
+
+  /// 'url' (downloaded from a link) or 'device' (imported from the phone).
+  final String sourceKind;
+  final String? mimeType;
+  final String? errorMessage;
+
+  /// SHA-256 of the finished file, for duplicate detection (DOWN-05).
+  final String? contentHash;
   const Video({
     required this.id,
     required this.title,
@@ -439,6 +542,10 @@ class Video extends DataClass implements Insertable<Video> {
     required this.watchCount,
     this.lastWatchedAt,
     required this.createdAt,
+    required this.sourceKind,
+    this.mimeType,
+    this.errorMessage,
+    this.contentHash,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -464,6 +571,16 @@ class Video extends DataClass implements Insertable<Video> {
       map['last_watched_at'] = Variable<DateTime>(lastWatchedAt);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['source_kind'] = Variable<String>(sourceKind);
+    if (!nullToAbsent || mimeType != null) {
+      map['mime_type'] = Variable<String>(mimeType);
+    }
+    if (!nullToAbsent || errorMessage != null) {
+      map['error_message'] = Variable<String>(errorMessage);
+    }
+    if (!nullToAbsent || contentHash != null) {
+      map['content_hash'] = Variable<String>(contentHash);
+    }
     return map;
   }
 
@@ -490,6 +607,16 @@ class Video extends DataClass implements Insertable<Video> {
           ? const Value.absent()
           : Value(lastWatchedAt),
       createdAt: Value(createdAt),
+      sourceKind: Value(sourceKind),
+      mimeType: mimeType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mimeType),
+      errorMessage: errorMessage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorMessage),
+      contentHash: contentHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contentHash),
     );
   }
 
@@ -514,6 +641,10 @@ class Video extends DataClass implements Insertable<Video> {
       watchCount: serializer.fromJson<int>(json['watchCount']),
       lastWatchedAt: serializer.fromJson<DateTime?>(json['lastWatchedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      sourceKind: serializer.fromJson<String>(json['sourceKind']),
+      mimeType: serializer.fromJson<String?>(json['mimeType']),
+      errorMessage: serializer.fromJson<String?>(json['errorMessage']),
+      contentHash: serializer.fromJson<String?>(json['contentHash']),
     );
   }
   @override
@@ -535,6 +666,10 @@ class Video extends DataClass implements Insertable<Video> {
       'watchCount': serializer.toJson<int>(watchCount),
       'lastWatchedAt': serializer.toJson<DateTime?>(lastWatchedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'sourceKind': serializer.toJson<String>(sourceKind),
+      'mimeType': serializer.toJson<String?>(mimeType),
+      'errorMessage': serializer.toJson<String?>(errorMessage),
+      'contentHash': serializer.toJson<String?>(contentHash),
     };
   }
 
@@ -554,6 +689,10 @@ class Video extends DataClass implements Insertable<Video> {
     int? watchCount,
     Value<DateTime?> lastWatchedAt = const Value.absent(),
     DateTime? createdAt,
+    String? sourceKind,
+    Value<String?> mimeType = const Value.absent(),
+    Value<String?> errorMessage = const Value.absent(),
+    Value<String?> contentHash = const Value.absent(),
   }) => Video(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -576,6 +715,10 @@ class Video extends DataClass implements Insertable<Video> {
         ? lastWatchedAt.value
         : this.lastWatchedAt,
     createdAt: createdAt ?? this.createdAt,
+    sourceKind: sourceKind ?? this.sourceKind,
+    mimeType: mimeType.present ? mimeType.value : this.mimeType,
+    errorMessage: errorMessage.present ? errorMessage.value : this.errorMessage,
+    contentHash: contentHash.present ? contentHash.value : this.contentHash,
   );
   Video copyWithCompanion(VideosCompanion data) {
     return Video(
@@ -616,6 +759,16 @@ class Video extends DataClass implements Insertable<Video> {
           ? data.lastWatchedAt.value
           : this.lastWatchedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      sourceKind: data.sourceKind.present
+          ? data.sourceKind.value
+          : this.sourceKind,
+      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      errorMessage: data.errorMessage.present
+          ? data.errorMessage.value
+          : this.errorMessage,
+      contentHash: data.contentHash.present
+          ? data.contentHash.value
+          : this.contentHash,
     );
   }
 
@@ -636,7 +789,11 @@ class Video extends DataClass implements Insertable<Video> {
           ..write('isFavorite: $isFavorite, ')
           ..write('watchCount: $watchCount, ')
           ..write('lastWatchedAt: $lastWatchedAt, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('sourceKind: $sourceKind, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('errorMessage: $errorMessage, ')
+          ..write('contentHash: $contentHash')
           ..write(')'))
         .toString();
   }
@@ -658,6 +815,10 @@ class Video extends DataClass implements Insertable<Video> {
     watchCount,
     lastWatchedAt,
     createdAt,
+    sourceKind,
+    mimeType,
+    errorMessage,
+    contentHash,
   );
   @override
   bool operator ==(Object other) =>
@@ -677,7 +838,11 @@ class Video extends DataClass implements Insertable<Video> {
           other.isFavorite == this.isFavorite &&
           other.watchCount == this.watchCount &&
           other.lastWatchedAt == this.lastWatchedAt &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.sourceKind == this.sourceKind &&
+          other.mimeType == this.mimeType &&
+          other.errorMessage == this.errorMessage &&
+          other.contentHash == this.contentHash);
 }
 
 class VideosCompanion extends UpdateCompanion<Video> {
@@ -696,6 +861,10 @@ class VideosCompanion extends UpdateCompanion<Video> {
   final Value<int> watchCount;
   final Value<DateTime?> lastWatchedAt;
   final Value<DateTime> createdAt;
+  final Value<String> sourceKind;
+  final Value<String?> mimeType;
+  final Value<String?> errorMessage;
+  final Value<String?> contentHash;
   final Value<int> rowid;
   const VideosCompanion({
     this.id = const Value.absent(),
@@ -713,6 +882,10 @@ class VideosCompanion extends UpdateCompanion<Video> {
     this.watchCount = const Value.absent(),
     this.lastWatchedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.sourceKind = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.errorMessage = const Value.absent(),
+    this.contentHash = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   VideosCompanion.insert({
@@ -731,6 +904,10 @@ class VideosCompanion extends UpdateCompanion<Video> {
     this.watchCount = const Value.absent(),
     this.lastWatchedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.sourceKind = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.errorMessage = const Value.absent(),
+    this.contentHash = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -754,6 +931,10 @@ class VideosCompanion extends UpdateCompanion<Video> {
     Expression<int>? watchCount,
     Expression<DateTime>? lastWatchedAt,
     Expression<DateTime>? createdAt,
+    Expression<String>? sourceKind,
+    Expression<String>? mimeType,
+    Expression<String>? errorMessage,
+    Expression<String>? contentHash,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -772,6 +953,10 @@ class VideosCompanion extends UpdateCompanion<Video> {
       if (watchCount != null) 'watch_count': watchCount,
       if (lastWatchedAt != null) 'last_watched_at': lastWatchedAt,
       if (createdAt != null) 'created_at': createdAt,
+      if (sourceKind != null) 'source_kind': sourceKind,
+      if (mimeType != null) 'mime_type': mimeType,
+      if (errorMessage != null) 'error_message': errorMessage,
+      if (contentHash != null) 'content_hash': contentHash,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -792,6 +977,10 @@ class VideosCompanion extends UpdateCompanion<Video> {
     Value<int>? watchCount,
     Value<DateTime?>? lastWatchedAt,
     Value<DateTime>? createdAt,
+    Value<String>? sourceKind,
+    Value<String?>? mimeType,
+    Value<String?>? errorMessage,
+    Value<String?>? contentHash,
     Value<int>? rowid,
   }) {
     return VideosCompanion(
@@ -810,6 +999,10 @@ class VideosCompanion extends UpdateCompanion<Video> {
       watchCount: watchCount ?? this.watchCount,
       lastWatchedAt: lastWatchedAt ?? this.lastWatchedAt,
       createdAt: createdAt ?? this.createdAt,
+      sourceKind: sourceKind ?? this.sourceKind,
+      mimeType: mimeType ?? this.mimeType,
+      errorMessage: errorMessage ?? this.errorMessage,
+      contentHash: contentHash ?? this.contentHash,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -862,6 +1055,18 @@ class VideosCompanion extends UpdateCompanion<Video> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (sourceKind.present) {
+      map['source_kind'] = Variable<String>(sourceKind.value);
+    }
+    if (mimeType.present) {
+      map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (errorMessage.present) {
+      map['error_message'] = Variable<String>(errorMessage.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -886,6 +1091,10 @@ class VideosCompanion extends UpdateCompanion<Video> {
           ..write('watchCount: $watchCount, ')
           ..write('lastWatchedAt: $lastWatchedAt, ')
           ..write('createdAt: $createdAt, ')
+          ..write('sourceKind: $sourceKind, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('errorMessage: $errorMessage, ')
+          ..write('contentHash: $contentHash, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1328,6 +1537,18 @@ class $PlaybackHistoryTable extends PlaybackHistory
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('default'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1336,6 +1557,7 @@ class $PlaybackHistoryTable extends PlaybackHistory
     durationMs,
     completed,
     updatedAt,
+    profileId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1386,6 +1608,12 @@ class $PlaybackHistoryTable extends PlaybackHistory
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    }
     return context;
   }
 
@@ -1419,6 +1647,10 @@ class $PlaybackHistoryTable extends PlaybackHistory
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
     );
   }
 
@@ -1436,6 +1668,9 @@ class PlaybackHistoryData extends DataClass
   final BigInt durationMs;
   final bool completed;
   final DateTime updatedAt;
+
+  /// Child profile this progress belongs to. Row id is '<profileId>::<videoId>'.
+  final String profileId;
   const PlaybackHistoryData({
     required this.id,
     required this.videoId,
@@ -1443,6 +1678,7 @@ class PlaybackHistoryData extends DataClass
     required this.durationMs,
     required this.completed,
     required this.updatedAt,
+    required this.profileId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1453,6 +1689,7 @@ class PlaybackHistoryData extends DataClass
     map['duration_ms'] = Variable<BigInt>(durationMs);
     map['completed'] = Variable<bool>(completed);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['profile_id'] = Variable<String>(profileId);
     return map;
   }
 
@@ -1464,6 +1701,7 @@ class PlaybackHistoryData extends DataClass
       durationMs: Value(durationMs),
       completed: Value(completed),
       updatedAt: Value(updatedAt),
+      profileId: Value(profileId),
     );
   }
 
@@ -1479,6 +1717,7 @@ class PlaybackHistoryData extends DataClass
       durationMs: serializer.fromJson<BigInt>(json['durationMs']),
       completed: serializer.fromJson<bool>(json['completed']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      profileId: serializer.fromJson<String>(json['profileId']),
     );
   }
   @override
@@ -1491,6 +1730,7 @@ class PlaybackHistoryData extends DataClass
       'durationMs': serializer.toJson<BigInt>(durationMs),
       'completed': serializer.toJson<bool>(completed),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'profileId': serializer.toJson<String>(profileId),
     };
   }
 
@@ -1501,6 +1741,7 @@ class PlaybackHistoryData extends DataClass
     BigInt? durationMs,
     bool? completed,
     DateTime? updatedAt,
+    String? profileId,
   }) => PlaybackHistoryData(
     id: id ?? this.id,
     videoId: videoId ?? this.videoId,
@@ -1508,6 +1749,7 @@ class PlaybackHistoryData extends DataClass
     durationMs: durationMs ?? this.durationMs,
     completed: completed ?? this.completed,
     updatedAt: updatedAt ?? this.updatedAt,
+    profileId: profileId ?? this.profileId,
   );
   PlaybackHistoryData copyWithCompanion(PlaybackHistoryCompanion data) {
     return PlaybackHistoryData(
@@ -1521,6 +1763,7 @@ class PlaybackHistoryData extends DataClass
           : this.durationMs,
       completed: data.completed.present ? data.completed.value : this.completed,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
     );
   }
 
@@ -1532,14 +1775,22 @@ class PlaybackHistoryData extends DataClass
           ..write('positionMs: $positionMs, ')
           ..write('durationMs: $durationMs, ')
           ..write('completed: $completed, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('profileId: $profileId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, videoId, positionMs, durationMs, completed, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    videoId,
+    positionMs,
+    durationMs,
+    completed,
+    updatedAt,
+    profileId,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1549,7 +1800,8 @@ class PlaybackHistoryData extends DataClass
           other.positionMs == this.positionMs &&
           other.durationMs == this.durationMs &&
           other.completed == this.completed &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.profileId == this.profileId);
 }
 
 class PlaybackHistoryCompanion extends UpdateCompanion<PlaybackHistoryData> {
@@ -1559,6 +1811,7 @@ class PlaybackHistoryCompanion extends UpdateCompanion<PlaybackHistoryData> {
   final Value<BigInt> durationMs;
   final Value<bool> completed;
   final Value<DateTime> updatedAt;
+  final Value<String> profileId;
   final Value<int> rowid;
   const PlaybackHistoryCompanion({
     this.id = const Value.absent(),
@@ -1567,6 +1820,7 @@ class PlaybackHistoryCompanion extends UpdateCompanion<PlaybackHistoryData> {
     this.durationMs = const Value.absent(),
     this.completed = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.profileId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PlaybackHistoryCompanion.insert({
@@ -1576,6 +1830,7 @@ class PlaybackHistoryCompanion extends UpdateCompanion<PlaybackHistoryData> {
     this.durationMs = const Value.absent(),
     this.completed = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.profileId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        videoId = Value(videoId);
@@ -1586,6 +1841,7 @@ class PlaybackHistoryCompanion extends UpdateCompanion<PlaybackHistoryData> {
     Expression<BigInt>? durationMs,
     Expression<bool>? completed,
     Expression<DateTime>? updatedAt,
+    Expression<String>? profileId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1595,6 +1851,7 @@ class PlaybackHistoryCompanion extends UpdateCompanion<PlaybackHistoryData> {
       if (durationMs != null) 'duration_ms': durationMs,
       if (completed != null) 'completed': completed,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (profileId != null) 'profile_id': profileId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1606,6 +1863,7 @@ class PlaybackHistoryCompanion extends UpdateCompanion<PlaybackHistoryData> {
     Value<BigInt>? durationMs,
     Value<bool>? completed,
     Value<DateTime>? updatedAt,
+    Value<String>? profileId,
     Value<int>? rowid,
   }) {
     return PlaybackHistoryCompanion(
@@ -1615,6 +1873,7 @@ class PlaybackHistoryCompanion extends UpdateCompanion<PlaybackHistoryData> {
       durationMs: durationMs ?? this.durationMs,
       completed: completed ?? this.completed,
       updatedAt: updatedAt ?? this.updatedAt,
+      profileId: profileId ?? this.profileId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1640,6 +1899,9 @@ class PlaybackHistoryCompanion extends UpdateCompanion<PlaybackHistoryData> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1655,6 +1917,7 @@ class PlaybackHistoryCompanion extends UpdateCompanion<PlaybackHistoryData> {
           ..write('durationMs: $durationMs, ')
           ..write('completed: $completed, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('profileId: $profileId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1737,6 +2000,72 @@ class $ParentSettingsTableTable extends ParentSettingsTable
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _autoplayNextMeta = const VerificationMeta(
+    'autoplayNext',
+  );
+  @override
+  late final GeneratedColumn<bool> autoplayNext = GeneratedColumn<bool>(
+    'autoplay_next',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("autoplay_next" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _sessionPresetsJsonMeta =
+      const VerificationMeta('sessionPresetsJson');
+  @override
+  late final GeneratedColumn<String> sessionPresetsJson =
+      GeneratedColumn<String>(
+        'session_presets_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[30]'),
+      );
+  static const VerificationMeta _scheduleJsonMeta = const VerificationMeta(
+    'scheduleJson',
+  );
+  @override
+  late final GeneratedColumn<String> scheduleJson = GeneratedColumn<String>(
+    'schedule_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _activeProfileIdMeta = const VerificationMeta(
+    'activeProfileId',
+  );
+  @override
+  late final GeneratedColumn<String> activeProfileId = GeneratedColumn<String>(
+    'active_profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('default'),
+  );
+  static const VerificationMeta _keepScreenOnMeta = const VerificationMeta(
+    'keepScreenOn',
+  );
+  @override
+  late final GeneratedColumn<bool> keepScreenOn = GeneratedColumn<bool>(
+    'keep_screen_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("keep_screen_on" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1745,6 +2074,11 @@ class $ParentSettingsTableTable extends ParentSettingsTable
     pinHint,
     level2KioskEnabled,
     updatedAt,
+    autoplayNext,
+    sessionPresetsJson,
+    scheduleJson,
+    activeProfileId,
+    keepScreenOn,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1800,6 +2134,51 @@ class $ParentSettingsTableTable extends ParentSettingsTable
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
+    if (data.containsKey('autoplay_next')) {
+      context.handle(
+        _autoplayNextMeta,
+        autoplayNext.isAcceptableOrUnknown(
+          data['autoplay_next']!,
+          _autoplayNextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('session_presets_json')) {
+      context.handle(
+        _sessionPresetsJsonMeta,
+        sessionPresetsJson.isAcceptableOrUnknown(
+          data['session_presets_json']!,
+          _sessionPresetsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('schedule_json')) {
+      context.handle(
+        _scheduleJsonMeta,
+        scheduleJson.isAcceptableOrUnknown(
+          data['schedule_json']!,
+          _scheduleJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('active_profile_id')) {
+      context.handle(
+        _activeProfileIdMeta,
+        activeProfileId.isAcceptableOrUnknown(
+          data['active_profile_id']!,
+          _activeProfileIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('keep_screen_on')) {
+      context.handle(
+        _keepScreenOnMeta,
+        keepScreenOn.isAcceptableOrUnknown(
+          data['keep_screen_on']!,
+          _keepScreenOnMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1836,6 +2215,26 @@ class $ParentSettingsTableTable extends ParentSettingsTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      autoplayNext: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}autoplay_next'],
+      )!,
+      sessionPresetsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_presets_json'],
+      )!,
+      scheduleJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}schedule_json'],
+      )!,
+      activeProfileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}active_profile_id'],
+      )!,
+      keepScreenOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}keep_screen_on'],
+      )!,
     );
   }
 
@@ -1853,6 +2252,11 @@ class ParentSettingsTableData extends DataClass
   final String? pinHint;
   final bool level2KioskEnabled;
   final DateTime updatedAt;
+  final bool autoplayNext;
+  final String sessionPresetsJson;
+  final String scheduleJson;
+  final String activeProfileId;
+  final bool keepScreenOn;
   const ParentSettingsTableData({
     required this.id,
     required this.sessionDurationMinutes,
@@ -1860,6 +2264,11 @@ class ParentSettingsTableData extends DataClass
     this.pinHint,
     required this.level2KioskEnabled,
     required this.updatedAt,
+    required this.autoplayNext,
+    required this.sessionPresetsJson,
+    required this.scheduleJson,
+    required this.activeProfileId,
+    required this.keepScreenOn,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1872,6 +2281,11 @@ class ParentSettingsTableData extends DataClass
     }
     map['level2_kiosk_enabled'] = Variable<bool>(level2KioskEnabled);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['autoplay_next'] = Variable<bool>(autoplayNext);
+    map['session_presets_json'] = Variable<String>(sessionPresetsJson);
+    map['schedule_json'] = Variable<String>(scheduleJson);
+    map['active_profile_id'] = Variable<String>(activeProfileId);
+    map['keep_screen_on'] = Variable<bool>(keepScreenOn);
     return map;
   }
 
@@ -1885,6 +2299,11 @@ class ParentSettingsTableData extends DataClass
           : Value(pinHint),
       level2KioskEnabled: Value(level2KioskEnabled),
       updatedAt: Value(updatedAt),
+      autoplayNext: Value(autoplayNext),
+      sessionPresetsJson: Value(sessionPresetsJson),
+      scheduleJson: Value(scheduleJson),
+      activeProfileId: Value(activeProfileId),
+      keepScreenOn: Value(keepScreenOn),
     );
   }
 
@@ -1902,6 +2321,13 @@ class ParentSettingsTableData extends DataClass
       pinHint: serializer.fromJson<String?>(json['pinHint']),
       level2KioskEnabled: serializer.fromJson<bool>(json['level2KioskEnabled']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      autoplayNext: serializer.fromJson<bool>(json['autoplayNext']),
+      sessionPresetsJson: serializer.fromJson<String>(
+        json['sessionPresetsJson'],
+      ),
+      scheduleJson: serializer.fromJson<String>(json['scheduleJson']),
+      activeProfileId: serializer.fromJson<String>(json['activeProfileId']),
+      keepScreenOn: serializer.fromJson<bool>(json['keepScreenOn']),
     );
   }
   @override
@@ -1914,6 +2340,11 @@ class ParentSettingsTableData extends DataClass
       'pinHint': serializer.toJson<String?>(pinHint),
       'level2KioskEnabled': serializer.toJson<bool>(level2KioskEnabled),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'autoplayNext': serializer.toJson<bool>(autoplayNext),
+      'sessionPresetsJson': serializer.toJson<String>(sessionPresetsJson),
+      'scheduleJson': serializer.toJson<String>(scheduleJson),
+      'activeProfileId': serializer.toJson<String>(activeProfileId),
+      'keepScreenOn': serializer.toJson<bool>(keepScreenOn),
     };
   }
 
@@ -1924,6 +2355,11 @@ class ParentSettingsTableData extends DataClass
     Value<String?> pinHint = const Value.absent(),
     bool? level2KioskEnabled,
     DateTime? updatedAt,
+    bool? autoplayNext,
+    String? sessionPresetsJson,
+    String? scheduleJson,
+    String? activeProfileId,
+    bool? keepScreenOn,
   }) => ParentSettingsTableData(
     id: id ?? this.id,
     sessionDurationMinutes:
@@ -1932,6 +2368,11 @@ class ParentSettingsTableData extends DataClass
     pinHint: pinHint.present ? pinHint.value : this.pinHint,
     level2KioskEnabled: level2KioskEnabled ?? this.level2KioskEnabled,
     updatedAt: updatedAt ?? this.updatedAt,
+    autoplayNext: autoplayNext ?? this.autoplayNext,
+    sessionPresetsJson: sessionPresetsJson ?? this.sessionPresetsJson,
+    scheduleJson: scheduleJson ?? this.scheduleJson,
+    activeProfileId: activeProfileId ?? this.activeProfileId,
+    keepScreenOn: keepScreenOn ?? this.keepScreenOn,
   );
   ParentSettingsTableData copyWithCompanion(ParentSettingsTableCompanion data) {
     return ParentSettingsTableData(
@@ -1947,6 +2388,21 @@ class ParentSettingsTableData extends DataClass
           ? data.level2KioskEnabled.value
           : this.level2KioskEnabled,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      autoplayNext: data.autoplayNext.present
+          ? data.autoplayNext.value
+          : this.autoplayNext,
+      sessionPresetsJson: data.sessionPresetsJson.present
+          ? data.sessionPresetsJson.value
+          : this.sessionPresetsJson,
+      scheduleJson: data.scheduleJson.present
+          ? data.scheduleJson.value
+          : this.scheduleJson,
+      activeProfileId: data.activeProfileId.present
+          ? data.activeProfileId.value
+          : this.activeProfileId,
+      keepScreenOn: data.keepScreenOn.present
+          ? data.keepScreenOn.value
+          : this.keepScreenOn,
     );
   }
 
@@ -1958,7 +2414,12 @@ class ParentSettingsTableData extends DataClass
           ..write('maxVolumePercent: $maxVolumePercent, ')
           ..write('pinHint: $pinHint, ')
           ..write('level2KioskEnabled: $level2KioskEnabled, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('autoplayNext: $autoplayNext, ')
+          ..write('sessionPresetsJson: $sessionPresetsJson, ')
+          ..write('scheduleJson: $scheduleJson, ')
+          ..write('activeProfileId: $activeProfileId, ')
+          ..write('keepScreenOn: $keepScreenOn')
           ..write(')'))
         .toString();
   }
@@ -1971,6 +2432,11 @@ class ParentSettingsTableData extends DataClass
     pinHint,
     level2KioskEnabled,
     updatedAt,
+    autoplayNext,
+    sessionPresetsJson,
+    scheduleJson,
+    activeProfileId,
+    keepScreenOn,
   );
   @override
   bool operator ==(Object other) =>
@@ -1981,7 +2447,12 @@ class ParentSettingsTableData extends DataClass
           other.maxVolumePercent == this.maxVolumePercent &&
           other.pinHint == this.pinHint &&
           other.level2KioskEnabled == this.level2KioskEnabled &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.autoplayNext == this.autoplayNext &&
+          other.sessionPresetsJson == this.sessionPresetsJson &&
+          other.scheduleJson == this.scheduleJson &&
+          other.activeProfileId == this.activeProfileId &&
+          other.keepScreenOn == this.keepScreenOn);
 }
 
 class ParentSettingsTableCompanion
@@ -1992,6 +2463,11 @@ class ParentSettingsTableCompanion
   final Value<String?> pinHint;
   final Value<bool> level2KioskEnabled;
   final Value<DateTime> updatedAt;
+  final Value<bool> autoplayNext;
+  final Value<String> sessionPresetsJson;
+  final Value<String> scheduleJson;
+  final Value<String> activeProfileId;
+  final Value<bool> keepScreenOn;
   const ParentSettingsTableCompanion({
     this.id = const Value.absent(),
     this.sessionDurationMinutes = const Value.absent(),
@@ -1999,6 +2475,11 @@ class ParentSettingsTableCompanion
     this.pinHint = const Value.absent(),
     this.level2KioskEnabled = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.autoplayNext = const Value.absent(),
+    this.sessionPresetsJson = const Value.absent(),
+    this.scheduleJson = const Value.absent(),
+    this.activeProfileId = const Value.absent(),
+    this.keepScreenOn = const Value.absent(),
   });
   ParentSettingsTableCompanion.insert({
     this.id = const Value.absent(),
@@ -2007,6 +2488,11 @@ class ParentSettingsTableCompanion
     this.pinHint = const Value.absent(),
     this.level2KioskEnabled = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.autoplayNext = const Value.absent(),
+    this.sessionPresetsJson = const Value.absent(),
+    this.scheduleJson = const Value.absent(),
+    this.activeProfileId = const Value.absent(),
+    this.keepScreenOn = const Value.absent(),
   });
   static Insertable<ParentSettingsTableData> custom({
     Expression<int>? id,
@@ -2015,6 +2501,11 @@ class ParentSettingsTableCompanion
     Expression<String>? pinHint,
     Expression<bool>? level2KioskEnabled,
     Expression<DateTime>? updatedAt,
+    Expression<bool>? autoplayNext,
+    Expression<String>? sessionPresetsJson,
+    Expression<String>? scheduleJson,
+    Expression<String>? activeProfileId,
+    Expression<bool>? keepScreenOn,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2025,6 +2516,12 @@ class ParentSettingsTableCompanion
       if (level2KioskEnabled != null)
         'level2_kiosk_enabled': level2KioskEnabled,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (autoplayNext != null) 'autoplay_next': autoplayNext,
+      if (sessionPresetsJson != null)
+        'session_presets_json': sessionPresetsJson,
+      if (scheduleJson != null) 'schedule_json': scheduleJson,
+      if (activeProfileId != null) 'active_profile_id': activeProfileId,
+      if (keepScreenOn != null) 'keep_screen_on': keepScreenOn,
     });
   }
 
@@ -2035,6 +2532,11 @@ class ParentSettingsTableCompanion
     Value<String?>? pinHint,
     Value<bool>? level2KioskEnabled,
     Value<DateTime>? updatedAt,
+    Value<bool>? autoplayNext,
+    Value<String>? sessionPresetsJson,
+    Value<String>? scheduleJson,
+    Value<String>? activeProfileId,
+    Value<bool>? keepScreenOn,
   }) {
     return ParentSettingsTableCompanion(
       id: id ?? this.id,
@@ -2044,6 +2546,11 @@ class ParentSettingsTableCompanion
       pinHint: pinHint ?? this.pinHint,
       level2KioskEnabled: level2KioskEnabled ?? this.level2KioskEnabled,
       updatedAt: updatedAt ?? this.updatedAt,
+      autoplayNext: autoplayNext ?? this.autoplayNext,
+      sessionPresetsJson: sessionPresetsJson ?? this.sessionPresetsJson,
+      scheduleJson: scheduleJson ?? this.scheduleJson,
+      activeProfileId: activeProfileId ?? this.activeProfileId,
+      keepScreenOn: keepScreenOn ?? this.keepScreenOn,
     );
   }
 
@@ -2070,6 +2577,21 @@ class ParentSettingsTableCompanion
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (autoplayNext.present) {
+      map['autoplay_next'] = Variable<bool>(autoplayNext.value);
+    }
+    if (sessionPresetsJson.present) {
+      map['session_presets_json'] = Variable<String>(sessionPresetsJson.value);
+    }
+    if (scheduleJson.present) {
+      map['schedule_json'] = Variable<String>(scheduleJson.value);
+    }
+    if (activeProfileId.present) {
+      map['active_profile_id'] = Variable<String>(activeProfileId.value);
+    }
+    if (keepScreenOn.present) {
+      map['keep_screen_on'] = Variable<bool>(keepScreenOn.value);
+    }
     return map;
   }
 
@@ -2081,7 +2603,12 @@ class ParentSettingsTableCompanion
           ..write('maxVolumePercent: $maxVolumePercent, ')
           ..write('pinHint: $pinHint, ')
           ..write('level2KioskEnabled: $level2KioskEnabled, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('autoplayNext: $autoplayNext, ')
+          ..write('sessionPresetsJson: $sessionPresetsJson, ')
+          ..write('scheduleJson: $scheduleJson, ')
+          ..write('activeProfileId: $activeProfileId, ')
+          ..write('keepScreenOn: $keepScreenOn')
           ..write(')'))
         .toString();
   }
@@ -2474,6 +3001,1939 @@ class RecommendationMetricsCompanion
   }
 }
 
+class $DownloadTasksTable extends DownloadTasks
+    with TableInfo<$DownloadTasksTable, DownloadTask> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DownloadTasksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _videoIdMeta = const VerificationMeta(
+    'videoId',
+  );
+  @override
+  late final GeneratedColumn<String> videoId = GeneratedColumn<String>(
+    'video_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _urlMeta = const VerificationMeta('url');
+  @override
+  late final GeneratedColumn<String> url = GeneratedColumn<String>(
+    'url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesReceivedMeta = const VerificationMeta(
+    'bytesReceived',
+  );
+  @override
+  late final GeneratedColumn<int> bytesReceived = GeneratedColumn<int>(
+    'bytes_received',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _totalBytesMeta = const VerificationMeta(
+    'totalBytes',
+  );
+  @override
+  late final GeneratedColumn<int> totalBytes = GeneratedColumn<int>(
+    'total_bytes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _progressMeta = const VerificationMeta(
+    'progress',
+  );
+  @override
+  late final GeneratedColumn<double> progress = GeneratedColumn<double>(
+    'progress',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta(
+    'attempts',
+  );
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _errorMessageMeta = const VerificationMeta(
+    'errorMessage',
+  );
+  @override
+  late final GeneratedColumn<String> errorMessage = GeneratedColumn<String>(
+    'error_message',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _filePathMeta = const VerificationMeta(
+    'filePath',
+  );
+  @override
+  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
+    'file_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    videoId,
+    url,
+    status,
+    bytesReceived,
+    totalBytes,
+    progress,
+    attempts,
+    errorMessage,
+    filePath,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'download_tasks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DownloadTask> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('video_id')) {
+      context.handle(
+        _videoIdMeta,
+        videoId.isAcceptableOrUnknown(data['video_id']!, _videoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_videoIdMeta);
+    }
+    if (data.containsKey('url')) {
+      context.handle(
+        _urlMeta,
+        url.isAcceptableOrUnknown(data['url']!, _urlMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_urlMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('bytes_received')) {
+      context.handle(
+        _bytesReceivedMeta,
+        bytesReceived.isAcceptableOrUnknown(
+          data['bytes_received']!,
+          _bytesReceivedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_bytes')) {
+      context.handle(
+        _totalBytesMeta,
+        totalBytes.isAcceptableOrUnknown(data['total_bytes']!, _totalBytesMeta),
+      );
+    }
+    if (data.containsKey('progress')) {
+      context.handle(
+        _progressMeta,
+        progress.isAcceptableOrUnknown(data['progress']!, _progressMeta),
+      );
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(
+        _attemptsMeta,
+        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
+      );
+    }
+    if (data.containsKey('error_message')) {
+      context.handle(
+        _errorMessageMeta,
+        errorMessage.isAcceptableOrUnknown(
+          data['error_message']!,
+          _errorMessageMeta,
+        ),
+      );
+    }
+    if (data.containsKey('file_path')) {
+      context.handle(
+        _filePathMeta,
+        filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DownloadTask map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DownloadTask(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      videoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}video_id'],
+      )!,
+      url: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}url'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      bytesReceived: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bytes_received'],
+      )!,
+      totalBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_bytes'],
+      ),
+      progress: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}progress'],
+      )!,
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+      errorMessage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_message'],
+      ),
+      filePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_path'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DownloadTasksTable createAlias(String alias) {
+    return $DownloadTasksTable(attachedDatabase, alias);
+  }
+}
+
+class DownloadTask extends DataClass implements Insertable<DownloadTask> {
+  /// background_downloader task id.
+  final String id;
+  final String videoId;
+  final String url;
+
+  /// queued | downloading | paused | completed | failed | cancelled
+  final String status;
+  final int bytesReceived;
+  final int? totalBytes;
+  final double progress;
+  final int attempts;
+  final String? errorMessage;
+
+  /// Absolute target path of the file.
+  final String? filePath;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const DownloadTask({
+    required this.id,
+    required this.videoId,
+    required this.url,
+    required this.status,
+    required this.bytesReceived,
+    this.totalBytes,
+    required this.progress,
+    required this.attempts,
+    this.errorMessage,
+    this.filePath,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['video_id'] = Variable<String>(videoId);
+    map['url'] = Variable<String>(url);
+    map['status'] = Variable<String>(status);
+    map['bytes_received'] = Variable<int>(bytesReceived);
+    if (!nullToAbsent || totalBytes != null) {
+      map['total_bytes'] = Variable<int>(totalBytes);
+    }
+    map['progress'] = Variable<double>(progress);
+    map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || errorMessage != null) {
+      map['error_message'] = Variable<String>(errorMessage);
+    }
+    if (!nullToAbsent || filePath != null) {
+      map['file_path'] = Variable<String>(filePath);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  DownloadTasksCompanion toCompanion(bool nullToAbsent) {
+    return DownloadTasksCompanion(
+      id: Value(id),
+      videoId: Value(videoId),
+      url: Value(url),
+      status: Value(status),
+      bytesReceived: Value(bytesReceived),
+      totalBytes: totalBytes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(totalBytes),
+      progress: Value(progress),
+      attempts: Value(attempts),
+      errorMessage: errorMessage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorMessage),
+      filePath: filePath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(filePath),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory DownloadTask.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DownloadTask(
+      id: serializer.fromJson<String>(json['id']),
+      videoId: serializer.fromJson<String>(json['videoId']),
+      url: serializer.fromJson<String>(json['url']),
+      status: serializer.fromJson<String>(json['status']),
+      bytesReceived: serializer.fromJson<int>(json['bytesReceived']),
+      totalBytes: serializer.fromJson<int?>(json['totalBytes']),
+      progress: serializer.fromJson<double>(json['progress']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      errorMessage: serializer.fromJson<String?>(json['errorMessage']),
+      filePath: serializer.fromJson<String?>(json['filePath']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'videoId': serializer.toJson<String>(videoId),
+      'url': serializer.toJson<String>(url),
+      'status': serializer.toJson<String>(status),
+      'bytesReceived': serializer.toJson<int>(bytesReceived),
+      'totalBytes': serializer.toJson<int?>(totalBytes),
+      'progress': serializer.toJson<double>(progress),
+      'attempts': serializer.toJson<int>(attempts),
+      'errorMessage': serializer.toJson<String?>(errorMessage),
+      'filePath': serializer.toJson<String?>(filePath),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  DownloadTask copyWith({
+    String? id,
+    String? videoId,
+    String? url,
+    String? status,
+    int? bytesReceived,
+    Value<int?> totalBytes = const Value.absent(),
+    double? progress,
+    int? attempts,
+    Value<String?> errorMessage = const Value.absent(),
+    Value<String?> filePath = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => DownloadTask(
+    id: id ?? this.id,
+    videoId: videoId ?? this.videoId,
+    url: url ?? this.url,
+    status: status ?? this.status,
+    bytesReceived: bytesReceived ?? this.bytesReceived,
+    totalBytes: totalBytes.present ? totalBytes.value : this.totalBytes,
+    progress: progress ?? this.progress,
+    attempts: attempts ?? this.attempts,
+    errorMessage: errorMessage.present ? errorMessage.value : this.errorMessage,
+    filePath: filePath.present ? filePath.value : this.filePath,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  DownloadTask copyWithCompanion(DownloadTasksCompanion data) {
+    return DownloadTask(
+      id: data.id.present ? data.id.value : this.id,
+      videoId: data.videoId.present ? data.videoId.value : this.videoId,
+      url: data.url.present ? data.url.value : this.url,
+      status: data.status.present ? data.status.value : this.status,
+      bytesReceived: data.bytesReceived.present
+          ? data.bytesReceived.value
+          : this.bytesReceived,
+      totalBytes: data.totalBytes.present
+          ? data.totalBytes.value
+          : this.totalBytes,
+      progress: data.progress.present ? data.progress.value : this.progress,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      errorMessage: data.errorMessage.present
+          ? data.errorMessage.value
+          : this.errorMessage,
+      filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DownloadTask(')
+          ..write('id: $id, ')
+          ..write('videoId: $videoId, ')
+          ..write('url: $url, ')
+          ..write('status: $status, ')
+          ..write('bytesReceived: $bytesReceived, ')
+          ..write('totalBytes: $totalBytes, ')
+          ..write('progress: $progress, ')
+          ..write('attempts: $attempts, ')
+          ..write('errorMessage: $errorMessage, ')
+          ..write('filePath: $filePath, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    videoId,
+    url,
+    status,
+    bytesReceived,
+    totalBytes,
+    progress,
+    attempts,
+    errorMessage,
+    filePath,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DownloadTask &&
+          other.id == this.id &&
+          other.videoId == this.videoId &&
+          other.url == this.url &&
+          other.status == this.status &&
+          other.bytesReceived == this.bytesReceived &&
+          other.totalBytes == this.totalBytes &&
+          other.progress == this.progress &&
+          other.attempts == this.attempts &&
+          other.errorMessage == this.errorMessage &&
+          other.filePath == this.filePath &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class DownloadTasksCompanion extends UpdateCompanion<DownloadTask> {
+  final Value<String> id;
+  final Value<String> videoId;
+  final Value<String> url;
+  final Value<String> status;
+  final Value<int> bytesReceived;
+  final Value<int?> totalBytes;
+  final Value<double> progress;
+  final Value<int> attempts;
+  final Value<String?> errorMessage;
+  final Value<String?> filePath;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const DownloadTasksCompanion({
+    this.id = const Value.absent(),
+    this.videoId = const Value.absent(),
+    this.url = const Value.absent(),
+    this.status = const Value.absent(),
+    this.bytesReceived = const Value.absent(),
+    this.totalBytes = const Value.absent(),
+    this.progress = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.errorMessage = const Value.absent(),
+    this.filePath = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DownloadTasksCompanion.insert({
+    required String id,
+    required String videoId,
+    required String url,
+    required String status,
+    this.bytesReceived = const Value.absent(),
+    this.totalBytes = const Value.absent(),
+    this.progress = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.errorMessage = const Value.absent(),
+    this.filePath = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       videoId = Value(videoId),
+       url = Value(url),
+       status = Value(status);
+  static Insertable<DownloadTask> custom({
+    Expression<String>? id,
+    Expression<String>? videoId,
+    Expression<String>? url,
+    Expression<String>? status,
+    Expression<int>? bytesReceived,
+    Expression<int>? totalBytes,
+    Expression<double>? progress,
+    Expression<int>? attempts,
+    Expression<String>? errorMessage,
+    Expression<String>? filePath,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (videoId != null) 'video_id': videoId,
+      if (url != null) 'url': url,
+      if (status != null) 'status': status,
+      if (bytesReceived != null) 'bytes_received': bytesReceived,
+      if (totalBytes != null) 'total_bytes': totalBytes,
+      if (progress != null) 'progress': progress,
+      if (attempts != null) 'attempts': attempts,
+      if (errorMessage != null) 'error_message': errorMessage,
+      if (filePath != null) 'file_path': filePath,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DownloadTasksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? videoId,
+    Value<String>? url,
+    Value<String>? status,
+    Value<int>? bytesReceived,
+    Value<int?>? totalBytes,
+    Value<double>? progress,
+    Value<int>? attempts,
+    Value<String?>? errorMessage,
+    Value<String?>? filePath,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return DownloadTasksCompanion(
+      id: id ?? this.id,
+      videoId: videoId ?? this.videoId,
+      url: url ?? this.url,
+      status: status ?? this.status,
+      bytesReceived: bytesReceived ?? this.bytesReceived,
+      totalBytes: totalBytes ?? this.totalBytes,
+      progress: progress ?? this.progress,
+      attempts: attempts ?? this.attempts,
+      errorMessage: errorMessage ?? this.errorMessage,
+      filePath: filePath ?? this.filePath,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (videoId.present) {
+      map['video_id'] = Variable<String>(videoId.value);
+    }
+    if (url.present) {
+      map['url'] = Variable<String>(url.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (bytesReceived.present) {
+      map['bytes_received'] = Variable<int>(bytesReceived.value);
+    }
+    if (totalBytes.present) {
+      map['total_bytes'] = Variable<int>(totalBytes.value);
+    }
+    if (progress.present) {
+      map['progress'] = Variable<double>(progress.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (errorMessage.present) {
+      map['error_message'] = Variable<String>(errorMessage.value);
+    }
+    if (filePath.present) {
+      map['file_path'] = Variable<String>(filePath.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DownloadTasksCompanion(')
+          ..write('id: $id, ')
+          ..write('videoId: $videoId, ')
+          ..write('url: $url, ')
+          ..write('status: $status, ')
+          ..write('bytesReceived: $bytesReceived, ')
+          ..write('totalBytes: $totalBytes, ')
+          ..write('progress: $progress, ')
+          ..write('attempts: $attempts, ')
+          ..write('errorMessage: $errorMessage, ')
+          ..write('filePath: $filePath, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ChildProfilesTable extends ChildProfiles
+    with TableInfo<$ChildProfilesTable, ChildProfile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChildProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _avatarKeyMeta = const VerificationMeta(
+    'avatarKey',
+  );
+  @override
+  late final GeneratedColumn<String> avatarKey = GeneratedColumn<String>(
+    'avatar_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('fox'),
+  );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    avatarKey,
+    isDefault,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'child_profiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChildProfile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('avatar_key')) {
+      context.handle(
+        _avatarKeyMeta,
+        avatarKey.isAcceptableOrUnknown(data['avatar_key']!, _avatarKeyMeta),
+      );
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ChildProfile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChildProfile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      avatarKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_key'],
+      )!,
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ChildProfilesTable createAlias(String alias) {
+    return $ChildProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class ChildProfile extends DataClass implements Insertable<ChildProfile> {
+  final String id;
+  final String name;
+  final String avatarKey;
+  final bool isDefault;
+  final DateTime createdAt;
+  const ChildProfile({
+    required this.id,
+    required this.name,
+    required this.avatarKey,
+    required this.isDefault,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['avatar_key'] = Variable<String>(avatarKey);
+    map['is_default'] = Variable<bool>(isDefault);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ChildProfilesCompanion toCompanion(bool nullToAbsent) {
+    return ChildProfilesCompanion(
+      id: Value(id),
+      name: Value(name),
+      avatarKey: Value(avatarKey),
+      isDefault: Value(isDefault),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ChildProfile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChildProfile(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      avatarKey: serializer.fromJson<String>(json['avatarKey']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'avatarKey': serializer.toJson<String>(avatarKey),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ChildProfile copyWith({
+    String? id,
+    String? name,
+    String? avatarKey,
+    bool? isDefault,
+    DateTime? createdAt,
+  }) => ChildProfile(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    avatarKey: avatarKey ?? this.avatarKey,
+    isDefault: isDefault ?? this.isDefault,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ChildProfile copyWithCompanion(ChildProfilesCompanion data) {
+    return ChildProfile(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      avatarKey: data.avatarKey.present ? data.avatarKey.value : this.avatarKey,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChildProfile(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('avatarKey: $avatarKey, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, avatarKey, isDefault, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChildProfile &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.avatarKey == this.avatarKey &&
+          other.isDefault == this.isDefault &&
+          other.createdAt == this.createdAt);
+}
+
+class ChildProfilesCompanion extends UpdateCompanion<ChildProfile> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> avatarKey;
+  final Value<bool> isDefault;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const ChildProfilesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.avatarKey = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ChildProfilesCompanion.insert({
+    required String id,
+    required String name,
+    this.avatarKey = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name);
+  static Insertable<ChildProfile> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? avatarKey,
+    Expression<bool>? isDefault,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (avatarKey != null) 'avatar_key': avatarKey,
+      if (isDefault != null) 'is_default': isDefault,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ChildProfilesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? avatarKey,
+    Value<bool>? isDefault,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return ChildProfilesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      avatarKey: avatarKey ?? this.avatarKey,
+      isDefault: isDefault ?? this.isDefault,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (avatarKey.present) {
+      map['avatar_key'] = Variable<String>(avatarKey.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChildProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('avatarKey: $avatarKey, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WatchEventsTable extends WatchEvents
+    with TableInfo<$WatchEventsTable, WatchEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WatchEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _videoIdMeta = const VerificationMeta(
+    'videoId',
+  );
+  @override
+  late final GeneratedColumn<String> videoId = GeneratedColumn<String>(
+    'video_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _videoTitleMeta = const VerificationMeta(
+    'videoTitle',
+  );
+  @override
+  late final GeneratedColumn<String> videoTitle = GeneratedColumn<String>(
+    'video_title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _watchedAtMeta = const VerificationMeta(
+    'watchedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> watchedAt = GeneratedColumn<DateTime>(
+    'watched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _watchedMsMeta = const VerificationMeta(
+    'watchedMs',
+  );
+  @override
+  late final GeneratedColumn<int> watchedMs = GeneratedColumn<int>(
+    'watched_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _completedMeta = const VerificationMeta(
+    'completed',
+  );
+  @override
+  late final GeneratedColumn<bool> completed = GeneratedColumn<bool>(
+    'completed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("completed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    videoId,
+    profileId,
+    categoryId,
+    videoTitle,
+    watchedAt,
+    watchedMs,
+    completed,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'watch_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WatchEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('video_id')) {
+      context.handle(
+        _videoIdMeta,
+        videoId.isAcceptableOrUnknown(data['video_id']!, _videoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_videoIdMeta);
+    }
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('video_title')) {
+      context.handle(
+        _videoTitleMeta,
+        videoTitle.isAcceptableOrUnknown(data['video_title']!, _videoTitleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_videoTitleMeta);
+    }
+    if (data.containsKey('watched_at')) {
+      context.handle(
+        _watchedAtMeta,
+        watchedAt.isAcceptableOrUnknown(data['watched_at']!, _watchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_watchedAtMeta);
+    }
+    if (data.containsKey('watched_ms')) {
+      context.handle(
+        _watchedMsMeta,
+        watchedMs.isAcceptableOrUnknown(data['watched_ms']!, _watchedMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_watchedMsMeta);
+    }
+    if (data.containsKey('completed')) {
+      context.handle(
+        _completedMeta,
+        completed.isAcceptableOrUnknown(data['completed']!, _completedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WatchEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WatchEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      videoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}video_id'],
+      )!,
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      )!,
+      videoTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}video_title'],
+      )!,
+      watchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}watched_at'],
+      )!,
+      watchedMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}watched_ms'],
+      )!,
+      completed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}completed'],
+      )!,
+    );
+  }
+
+  @override
+  $WatchEventsTable createAlias(String alias) {
+    return $WatchEventsTable(attachedDatabase, alias);
+  }
+}
+
+class WatchEvent extends DataClass implements Insertable<WatchEvent> {
+  final int id;
+  final String videoId;
+  final String profileId;
+  final String categoryId;
+  final String videoTitle;
+  final DateTime watchedAt;
+  final int watchedMs;
+  final bool completed;
+  const WatchEvent({
+    required this.id,
+    required this.videoId,
+    required this.profileId,
+    required this.categoryId,
+    required this.videoTitle,
+    required this.watchedAt,
+    required this.watchedMs,
+    required this.completed,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['video_id'] = Variable<String>(videoId);
+    map['profile_id'] = Variable<String>(profileId);
+    map['category_id'] = Variable<String>(categoryId);
+    map['video_title'] = Variable<String>(videoTitle);
+    map['watched_at'] = Variable<DateTime>(watchedAt);
+    map['watched_ms'] = Variable<int>(watchedMs);
+    map['completed'] = Variable<bool>(completed);
+    return map;
+  }
+
+  WatchEventsCompanion toCompanion(bool nullToAbsent) {
+    return WatchEventsCompanion(
+      id: Value(id),
+      videoId: Value(videoId),
+      profileId: Value(profileId),
+      categoryId: Value(categoryId),
+      videoTitle: Value(videoTitle),
+      watchedAt: Value(watchedAt),
+      watchedMs: Value(watchedMs),
+      completed: Value(completed),
+    );
+  }
+
+  factory WatchEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WatchEvent(
+      id: serializer.fromJson<int>(json['id']),
+      videoId: serializer.fromJson<String>(json['videoId']),
+      profileId: serializer.fromJson<String>(json['profileId']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      videoTitle: serializer.fromJson<String>(json['videoTitle']),
+      watchedAt: serializer.fromJson<DateTime>(json['watchedAt']),
+      watchedMs: serializer.fromJson<int>(json['watchedMs']),
+      completed: serializer.fromJson<bool>(json['completed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'videoId': serializer.toJson<String>(videoId),
+      'profileId': serializer.toJson<String>(profileId),
+      'categoryId': serializer.toJson<String>(categoryId),
+      'videoTitle': serializer.toJson<String>(videoTitle),
+      'watchedAt': serializer.toJson<DateTime>(watchedAt),
+      'watchedMs': serializer.toJson<int>(watchedMs),
+      'completed': serializer.toJson<bool>(completed),
+    };
+  }
+
+  WatchEvent copyWith({
+    int? id,
+    String? videoId,
+    String? profileId,
+    String? categoryId,
+    String? videoTitle,
+    DateTime? watchedAt,
+    int? watchedMs,
+    bool? completed,
+  }) => WatchEvent(
+    id: id ?? this.id,
+    videoId: videoId ?? this.videoId,
+    profileId: profileId ?? this.profileId,
+    categoryId: categoryId ?? this.categoryId,
+    videoTitle: videoTitle ?? this.videoTitle,
+    watchedAt: watchedAt ?? this.watchedAt,
+    watchedMs: watchedMs ?? this.watchedMs,
+    completed: completed ?? this.completed,
+  );
+  WatchEvent copyWithCompanion(WatchEventsCompanion data) {
+    return WatchEvent(
+      id: data.id.present ? data.id.value : this.id,
+      videoId: data.videoId.present ? data.videoId.value : this.videoId,
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      videoTitle: data.videoTitle.present
+          ? data.videoTitle.value
+          : this.videoTitle,
+      watchedAt: data.watchedAt.present ? data.watchedAt.value : this.watchedAt,
+      watchedMs: data.watchedMs.present ? data.watchedMs.value : this.watchedMs,
+      completed: data.completed.present ? data.completed.value : this.completed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WatchEvent(')
+          ..write('id: $id, ')
+          ..write('videoId: $videoId, ')
+          ..write('profileId: $profileId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('videoTitle: $videoTitle, ')
+          ..write('watchedAt: $watchedAt, ')
+          ..write('watchedMs: $watchedMs, ')
+          ..write('completed: $completed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    videoId,
+    profileId,
+    categoryId,
+    videoTitle,
+    watchedAt,
+    watchedMs,
+    completed,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WatchEvent &&
+          other.id == this.id &&
+          other.videoId == this.videoId &&
+          other.profileId == this.profileId &&
+          other.categoryId == this.categoryId &&
+          other.videoTitle == this.videoTitle &&
+          other.watchedAt == this.watchedAt &&
+          other.watchedMs == this.watchedMs &&
+          other.completed == this.completed);
+}
+
+class WatchEventsCompanion extends UpdateCompanion<WatchEvent> {
+  final Value<int> id;
+  final Value<String> videoId;
+  final Value<String> profileId;
+  final Value<String> categoryId;
+  final Value<String> videoTitle;
+  final Value<DateTime> watchedAt;
+  final Value<int> watchedMs;
+  final Value<bool> completed;
+  const WatchEventsCompanion({
+    this.id = const Value.absent(),
+    this.videoId = const Value.absent(),
+    this.profileId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.videoTitle = const Value.absent(),
+    this.watchedAt = const Value.absent(),
+    this.watchedMs = const Value.absent(),
+    this.completed = const Value.absent(),
+  });
+  WatchEventsCompanion.insert({
+    this.id = const Value.absent(),
+    required String videoId,
+    required String profileId,
+    required String categoryId,
+    required String videoTitle,
+    required DateTime watchedAt,
+    required int watchedMs,
+    this.completed = const Value.absent(),
+  }) : videoId = Value(videoId),
+       profileId = Value(profileId),
+       categoryId = Value(categoryId),
+       videoTitle = Value(videoTitle),
+       watchedAt = Value(watchedAt),
+       watchedMs = Value(watchedMs);
+  static Insertable<WatchEvent> custom({
+    Expression<int>? id,
+    Expression<String>? videoId,
+    Expression<String>? profileId,
+    Expression<String>? categoryId,
+    Expression<String>? videoTitle,
+    Expression<DateTime>? watchedAt,
+    Expression<int>? watchedMs,
+    Expression<bool>? completed,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (videoId != null) 'video_id': videoId,
+      if (profileId != null) 'profile_id': profileId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (videoTitle != null) 'video_title': videoTitle,
+      if (watchedAt != null) 'watched_at': watchedAt,
+      if (watchedMs != null) 'watched_ms': watchedMs,
+      if (completed != null) 'completed': completed,
+    });
+  }
+
+  WatchEventsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? videoId,
+    Value<String>? profileId,
+    Value<String>? categoryId,
+    Value<String>? videoTitle,
+    Value<DateTime>? watchedAt,
+    Value<int>? watchedMs,
+    Value<bool>? completed,
+  }) {
+    return WatchEventsCompanion(
+      id: id ?? this.id,
+      videoId: videoId ?? this.videoId,
+      profileId: profileId ?? this.profileId,
+      categoryId: categoryId ?? this.categoryId,
+      videoTitle: videoTitle ?? this.videoTitle,
+      watchedAt: watchedAt ?? this.watchedAt,
+      watchedMs: watchedMs ?? this.watchedMs,
+      completed: completed ?? this.completed,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (videoId.present) {
+      map['video_id'] = Variable<String>(videoId.value);
+    }
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (videoTitle.present) {
+      map['video_title'] = Variable<String>(videoTitle.value);
+    }
+    if (watchedAt.present) {
+      map['watched_at'] = Variable<DateTime>(watchedAt.value);
+    }
+    if (watchedMs.present) {
+      map['watched_ms'] = Variable<int>(watchedMs.value);
+    }
+    if (completed.present) {
+      map['completed'] = Variable<bool>(completed.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WatchEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('videoId: $videoId, ')
+          ..write('profileId: $profileId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('videoTitle: $videoTitle, ')
+          ..write('watchedAt: $watchedAt, ')
+          ..write('watchedMs: $watchedMs, ')
+          ..write('completed: $completed')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $KidsSessionsTable extends KidsSessions
+    with TableInfo<$KidsSessionsTable, KidsSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KidsSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plannedMinutesMeta = const VerificationMeta(
+    'plannedMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> plannedMinutes = GeneratedColumn<int>(
+    'planned_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    profileId,
+    startedAt,
+    plannedMinutes,
+    endedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kids_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<KidsSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('planned_minutes')) {
+      context.handle(
+        _plannedMinutesMeta,
+        plannedMinutes.isAcceptableOrUnknown(
+          data['planned_minutes']!,
+          _plannedMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_plannedMinutesMeta);
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  KidsSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KidsSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      plannedMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}planned_minutes'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ended_at'],
+      ),
+    );
+  }
+
+  @override
+  $KidsSessionsTable createAlias(String alias) {
+    return $KidsSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class KidsSession extends DataClass implements Insertable<KidsSession> {
+  final int id;
+  final String profileId;
+  final DateTime startedAt;
+  final int plannedMinutes;
+  final DateTime? endedAt;
+  const KidsSession({
+    required this.id,
+    required this.profileId,
+    required this.startedAt,
+    required this.plannedMinutes,
+    this.endedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['profile_id'] = Variable<String>(profileId);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    map['planned_minutes'] = Variable<int>(plannedMinutes);
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<DateTime>(endedAt);
+    }
+    return map;
+  }
+
+  KidsSessionsCompanion toCompanion(bool nullToAbsent) {
+    return KidsSessionsCompanion(
+      id: Value(id),
+      profileId: Value(profileId),
+      startedAt: Value(startedAt),
+      plannedMinutes: Value(plannedMinutes),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
+    );
+  }
+
+  factory KidsSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KidsSession(
+      id: serializer.fromJson<int>(json['id']),
+      profileId: serializer.fromJson<String>(json['profileId']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      plannedMinutes: serializer.fromJson<int>(json['plannedMinutes']),
+      endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'profileId': serializer.toJson<String>(profileId),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'plannedMinutes': serializer.toJson<int>(plannedMinutes),
+      'endedAt': serializer.toJson<DateTime?>(endedAt),
+    };
+  }
+
+  KidsSession copyWith({
+    int? id,
+    String? profileId,
+    DateTime? startedAt,
+    int? plannedMinutes,
+    Value<DateTime?> endedAt = const Value.absent(),
+  }) => KidsSession(
+    id: id ?? this.id,
+    profileId: profileId ?? this.profileId,
+    startedAt: startedAt ?? this.startedAt,
+    plannedMinutes: plannedMinutes ?? this.plannedMinutes,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
+  );
+  KidsSession copyWithCompanion(KidsSessionsCompanion data) {
+    return KidsSession(
+      id: data.id.present ? data.id.value : this.id,
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      plannedMinutes: data.plannedMinutes.present
+          ? data.plannedMinutes.value
+          : this.plannedMinutes,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KidsSession(')
+          ..write('id: $id, ')
+          ..write('profileId: $profileId, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('plannedMinutes: $plannedMinutes, ')
+          ..write('endedAt: $endedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, profileId, startedAt, plannedMinutes, endedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KidsSession &&
+          other.id == this.id &&
+          other.profileId == this.profileId &&
+          other.startedAt == this.startedAt &&
+          other.plannedMinutes == this.plannedMinutes &&
+          other.endedAt == this.endedAt);
+}
+
+class KidsSessionsCompanion extends UpdateCompanion<KidsSession> {
+  final Value<int> id;
+  final Value<String> profileId;
+  final Value<DateTime> startedAt;
+  final Value<int> plannedMinutes;
+  final Value<DateTime?> endedAt;
+  const KidsSessionsCompanion({
+    this.id = const Value.absent(),
+    this.profileId = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.plannedMinutes = const Value.absent(),
+    this.endedAt = const Value.absent(),
+  });
+  KidsSessionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String profileId,
+    required DateTime startedAt,
+    required int plannedMinutes,
+    this.endedAt = const Value.absent(),
+  }) : profileId = Value(profileId),
+       startedAt = Value(startedAt),
+       plannedMinutes = Value(plannedMinutes);
+  static Insertable<KidsSession> custom({
+    Expression<int>? id,
+    Expression<String>? profileId,
+    Expression<DateTime>? startedAt,
+    Expression<int>? plannedMinutes,
+    Expression<DateTime>? endedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (profileId != null) 'profile_id': profileId,
+      if (startedAt != null) 'started_at': startedAt,
+      if (plannedMinutes != null) 'planned_minutes': plannedMinutes,
+      if (endedAt != null) 'ended_at': endedAt,
+    });
+  }
+
+  KidsSessionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? profileId,
+    Value<DateTime>? startedAt,
+    Value<int>? plannedMinutes,
+    Value<DateTime?>? endedAt,
+  }) {
+    return KidsSessionsCompanion(
+      id: id ?? this.id,
+      profileId: profileId ?? this.profileId,
+      startedAt: startedAt ?? this.startedAt,
+      plannedMinutes: plannedMinutes ?? this.plannedMinutes,
+      endedAt: endedAt ?? this.endedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (plannedMinutes.present) {
+      map['planned_minutes'] = Variable<int>(plannedMinutes.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<DateTime>(endedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KidsSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('profileId: $profileId, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('plannedMinutes: $plannedMinutes, ')
+          ..write('endedAt: $endedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2486,6 +4946,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $ParentSettingsTableTable(this);
   late final $RecommendationMetricsTable recommendationMetrics =
       $RecommendationMetricsTable(this);
+  late final $DownloadTasksTable downloadTasks = $DownloadTasksTable(this);
+  late final $ChildProfilesTable childProfiles = $ChildProfilesTable(this);
+  late final $WatchEventsTable watchEvents = $WatchEventsTable(this);
+  late final $KidsSessionsTable kidsSessions = $KidsSessionsTable(this);
   late final VideoDao videoDao = VideoDao(this as AppDatabase);
   late final CategoryDao categoryDao = CategoryDao(this as AppDatabase);
   @override
@@ -2498,6 +4962,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     playbackHistory,
     parentSettingsTable,
     recommendationMetrics,
+    downloadTasks,
+    childProfiles,
+    watchEvents,
+    kidsSessions,
   ];
 }
 
@@ -2518,6 +4986,10 @@ typedef $$VideosTableCreateCompanionBuilder =
       Value<int> watchCount,
       Value<DateTime?> lastWatchedAt,
       Value<DateTime> createdAt,
+      Value<String> sourceKind,
+      Value<String?> mimeType,
+      Value<String?> errorMessage,
+      Value<String?> contentHash,
       Value<int> rowid,
     });
 typedef $$VideosTableUpdateCompanionBuilder =
@@ -2537,6 +5009,10 @@ typedef $$VideosTableUpdateCompanionBuilder =
       Value<int> watchCount,
       Value<DateTime?> lastWatchedAt,
       Value<DateTime> createdAt,
+      Value<String> sourceKind,
+      Value<String?> mimeType,
+      Value<String?> errorMessage,
+      Value<String?> contentHash,
       Value<int> rowid,
     });
 
@@ -2621,6 +5097,26 @@ class $$VideosTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceKind => $composableBuilder(
+    column: $table.sourceKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2708,6 +5204,26 @@ class $$VideosTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get sourceKind => $composableBuilder(
+    column: $table.sourceKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$VideosTableAnnotationComposer
@@ -2785,6 +5301,24 @@ class $$VideosTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceKind => $composableBuilder(
+    column: $table.sourceKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mimeType =>
+      $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => column,
+  );
 }
 
 class $$VideosTableTableManager
@@ -2830,6 +5364,10 @@ class $$VideosTableTableManager
                 Value<int> watchCount = const Value.absent(),
                 Value<DateTime?> lastWatchedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String> sourceKind = const Value.absent(),
+                Value<String?> mimeType = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+                Value<String?> contentHash = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VideosCompanion(
                 id: id,
@@ -2847,6 +5385,10 @@ class $$VideosTableTableManager
                 watchCount: watchCount,
                 lastWatchedAt: lastWatchedAt,
                 createdAt: createdAt,
+                sourceKind: sourceKind,
+                mimeType: mimeType,
+                errorMessage: errorMessage,
+                contentHash: contentHash,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2866,6 +5408,10 @@ class $$VideosTableTableManager
                 Value<int> watchCount = const Value.absent(),
                 Value<DateTime?> lastWatchedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String> sourceKind = const Value.absent(),
+                Value<String?> mimeType = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+                Value<String?> contentHash = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VideosCompanion.insert(
                 id: id,
@@ -2883,6 +5429,10 @@ class $$VideosTableTableManager
                 watchCount: watchCount,
                 lastWatchedAt: lastWatchedAt,
                 createdAt: createdAt,
+                sourceKind: sourceKind,
+                mimeType: mimeType,
+                errorMessage: errorMessage,
+                contentHash: contentHash,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3109,6 +5659,7 @@ typedef $$PlaybackHistoryTableCreateCompanionBuilder =
       Value<BigInt> durationMs,
       Value<bool> completed,
       Value<DateTime> updatedAt,
+      Value<String> profileId,
       Value<int> rowid,
     });
 typedef $$PlaybackHistoryTableUpdateCompanionBuilder =
@@ -3119,6 +5670,7 @@ typedef $$PlaybackHistoryTableUpdateCompanionBuilder =
       Value<BigInt> durationMs,
       Value<bool> completed,
       Value<DateTime> updatedAt,
+      Value<String> profileId,
       Value<int> rowid,
     });
 
@@ -3158,6 +5710,11 @@ class $$PlaybackHistoryTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3200,6 +5757,11 @@ class $$PlaybackHistoryTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlaybackHistoryTableAnnotationComposer
@@ -3232,6 +5794,9 @@ class $$PlaybackHistoryTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
 }
 
 class $$PlaybackHistoryTableTableManager
@@ -3277,6 +5842,7 @@ class $$PlaybackHistoryTableTableManager
                 Value<BigInt> durationMs = const Value.absent(),
                 Value<bool> completed = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> profileId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlaybackHistoryCompanion(
                 id: id,
@@ -3285,6 +5851,7 @@ class $$PlaybackHistoryTableTableManager
                 durationMs: durationMs,
                 completed: completed,
                 updatedAt: updatedAt,
+                profileId: profileId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3295,6 +5862,7 @@ class $$PlaybackHistoryTableTableManager
                 Value<BigInt> durationMs = const Value.absent(),
                 Value<bool> completed = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> profileId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PlaybackHistoryCompanion.insert(
                 id: id,
@@ -3303,6 +5871,7 @@ class $$PlaybackHistoryTableTableManager
                 durationMs: durationMs,
                 completed: completed,
                 updatedAt: updatedAt,
+                profileId: profileId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3342,6 +5911,11 @@ typedef $$ParentSettingsTableTableCreateCompanionBuilder =
       Value<String?> pinHint,
       Value<bool> level2KioskEnabled,
       Value<DateTime> updatedAt,
+      Value<bool> autoplayNext,
+      Value<String> sessionPresetsJson,
+      Value<String> scheduleJson,
+      Value<String> activeProfileId,
+      Value<bool> keepScreenOn,
     });
 typedef $$ParentSettingsTableTableUpdateCompanionBuilder =
     ParentSettingsTableCompanion Function({
@@ -3351,6 +5925,11 @@ typedef $$ParentSettingsTableTableUpdateCompanionBuilder =
       Value<String?> pinHint,
       Value<bool> level2KioskEnabled,
       Value<DateTime> updatedAt,
+      Value<bool> autoplayNext,
+      Value<String> sessionPresetsJson,
+      Value<String> scheduleJson,
+      Value<String> activeProfileId,
+      Value<bool> keepScreenOn,
     });
 
 class $$ParentSettingsTableTableFilterComposer
@@ -3389,6 +5968,31 @@ class $$ParentSettingsTableTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get autoplayNext => $composableBuilder(
+    column: $table.autoplayNext,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sessionPresetsJson => $composableBuilder(
+    column: $table.sessionPresetsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scheduleJson => $composableBuilder(
+    column: $table.scheduleJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get activeProfileId => $composableBuilder(
+    column: $table.activeProfileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get keepScreenOn => $composableBuilder(
+    column: $table.keepScreenOn,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3431,6 +6035,31 @@ class $$ParentSettingsTableTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get autoplayNext => $composableBuilder(
+    column: $table.autoplayNext,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sessionPresetsJson => $composableBuilder(
+    column: $table.sessionPresetsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scheduleJson => $composableBuilder(
+    column: $table.scheduleJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get activeProfileId => $composableBuilder(
+    column: $table.activeProfileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get keepScreenOn => $composableBuilder(
+    column: $table.keepScreenOn,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ParentSettingsTableTableAnnotationComposer
@@ -3465,6 +6094,31 @@ class $$ParentSettingsTableTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get autoplayNext => $composableBuilder(
+    column: $table.autoplayNext,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sessionPresetsJson => $composableBuilder(
+    column: $table.sessionPresetsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get scheduleJson => $composableBuilder(
+    column: $table.scheduleJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get activeProfileId => $composableBuilder(
+    column: $table.activeProfileId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get keepScreenOn => $composableBuilder(
+    column: $table.keepScreenOn,
+    builder: (column) => column,
+  );
 }
 
 class $$ParentSettingsTableTableTableManager
@@ -3516,6 +6170,11 @@ class $$ParentSettingsTableTableTableManager
                 Value<String?> pinHint = const Value.absent(),
                 Value<bool> level2KioskEnabled = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> autoplayNext = const Value.absent(),
+                Value<String> sessionPresetsJson = const Value.absent(),
+                Value<String> scheduleJson = const Value.absent(),
+                Value<String> activeProfileId = const Value.absent(),
+                Value<bool> keepScreenOn = const Value.absent(),
               }) => ParentSettingsTableCompanion(
                 id: id,
                 sessionDurationMinutes: sessionDurationMinutes,
@@ -3523,6 +6182,11 @@ class $$ParentSettingsTableTableTableManager
                 pinHint: pinHint,
                 level2KioskEnabled: level2KioskEnabled,
                 updatedAt: updatedAt,
+                autoplayNext: autoplayNext,
+                sessionPresetsJson: sessionPresetsJson,
+                scheduleJson: scheduleJson,
+                activeProfileId: activeProfileId,
+                keepScreenOn: keepScreenOn,
               ),
           createCompanionCallback:
               ({
@@ -3532,6 +6196,11 @@ class $$ParentSettingsTableTableTableManager
                 Value<String?> pinHint = const Value.absent(),
                 Value<bool> level2KioskEnabled = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> autoplayNext = const Value.absent(),
+                Value<String> sessionPresetsJson = const Value.absent(),
+                Value<String> scheduleJson = const Value.absent(),
+                Value<String> activeProfileId = const Value.absent(),
+                Value<bool> keepScreenOn = const Value.absent(),
               }) => ParentSettingsTableCompanion.insert(
                 id: id,
                 sessionDurationMinutes: sessionDurationMinutes,
@@ -3539,6 +6208,11 @@ class $$ParentSettingsTableTableTableManager
                 pinHint: pinHint,
                 level2KioskEnabled: level2KioskEnabled,
                 updatedAt: updatedAt,
+                autoplayNext: autoplayNext,
+                sessionPresetsJson: sessionPresetsJson,
+                scheduleJson: scheduleJson,
+                activeProfileId: activeProfileId,
+                keepScreenOn: keepScreenOn,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -3794,6 +6468,996 @@ typedef $$RecommendationMetricsTableProcessedTableManager =
       RecommendationMetric,
       PrefetchHooks Function()
     >;
+typedef $$DownloadTasksTableCreateCompanionBuilder =
+    DownloadTasksCompanion Function({
+      required String id,
+      required String videoId,
+      required String url,
+      required String status,
+      Value<int> bytesReceived,
+      Value<int?> totalBytes,
+      Value<double> progress,
+      Value<int> attempts,
+      Value<String?> errorMessage,
+      Value<String?> filePath,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$DownloadTasksTableUpdateCompanionBuilder =
+    DownloadTasksCompanion Function({
+      Value<String> id,
+      Value<String> videoId,
+      Value<String> url,
+      Value<String> status,
+      Value<int> bytesReceived,
+      Value<int?> totalBytes,
+      Value<double> progress,
+      Value<int> attempts,
+      Value<String?> errorMessage,
+      Value<String?> filePath,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$DownloadTasksTableFilterComposer
+    extends Composer<_$AppDatabase, $DownloadTasksTable> {
+  $$DownloadTasksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get videoId => $composableBuilder(
+    column: $table.videoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get url => $composableBuilder(
+    column: $table.url,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bytesReceived => $composableBuilder(
+    column: $table.bytesReceived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalBytes => $composableBuilder(
+    column: $table.totalBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get progress => $composableBuilder(
+    column: $table.progress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DownloadTasksTableOrderingComposer
+    extends Composer<_$AppDatabase, $DownloadTasksTable> {
+  $$DownloadTasksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get videoId => $composableBuilder(
+    column: $table.videoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get url => $composableBuilder(
+    column: $table.url,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bytesReceived => $composableBuilder(
+    column: $table.bytesReceived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalBytes => $composableBuilder(
+    column: $table.totalBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get progress => $composableBuilder(
+    column: $table.progress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DownloadTasksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DownloadTasksTable> {
+  $$DownloadTasksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get videoId =>
+      $composableBuilder(column: $table.videoId, builder: (column) => column);
+
+  GeneratedColumn<String> get url =>
+      $composableBuilder(column: $table.url, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get bytesReceived => $composableBuilder(
+    column: $table.bytesReceived,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalBytes => $composableBuilder(
+    column: $table.totalBytes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get progress =>
+      $composableBuilder(column: $table.progress, builder: (column) => column);
+
+  GeneratedColumn<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get filePath =>
+      $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$DownloadTasksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DownloadTasksTable,
+          DownloadTask,
+          $$DownloadTasksTableFilterComposer,
+          $$DownloadTasksTableOrderingComposer,
+          $$DownloadTasksTableAnnotationComposer,
+          $$DownloadTasksTableCreateCompanionBuilder,
+          $$DownloadTasksTableUpdateCompanionBuilder,
+          (
+            DownloadTask,
+            BaseReferences<_$AppDatabase, $DownloadTasksTable, DownloadTask>,
+          ),
+          DownloadTask,
+          PrefetchHooks Function()
+        > {
+  $$DownloadTasksTableTableManager(_$AppDatabase db, $DownloadTasksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DownloadTasksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DownloadTasksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DownloadTasksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> videoId = const Value.absent(),
+                Value<String> url = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> bytesReceived = const Value.absent(),
+                Value<int?> totalBytes = const Value.absent(),
+                Value<double> progress = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+                Value<String?> filePath = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DownloadTasksCompanion(
+                id: id,
+                videoId: videoId,
+                url: url,
+                status: status,
+                bytesReceived: bytesReceived,
+                totalBytes: totalBytes,
+                progress: progress,
+                attempts: attempts,
+                errorMessage: errorMessage,
+                filePath: filePath,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String videoId,
+                required String url,
+                required String status,
+                Value<int> bytesReceived = const Value.absent(),
+                Value<int?> totalBytes = const Value.absent(),
+                Value<double> progress = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+                Value<String?> filePath = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DownloadTasksCompanion.insert(
+                id: id,
+                videoId: videoId,
+                url: url,
+                status: status,
+                bytesReceived: bytesReceived,
+                totalBytes: totalBytes,
+                progress: progress,
+                attempts: attempts,
+                errorMessage: errorMessage,
+                filePath: filePath,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DownloadTasksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DownloadTasksTable,
+      DownloadTask,
+      $$DownloadTasksTableFilterComposer,
+      $$DownloadTasksTableOrderingComposer,
+      $$DownloadTasksTableAnnotationComposer,
+      $$DownloadTasksTableCreateCompanionBuilder,
+      $$DownloadTasksTableUpdateCompanionBuilder,
+      (
+        DownloadTask,
+        BaseReferences<_$AppDatabase, $DownloadTasksTable, DownloadTask>,
+      ),
+      DownloadTask,
+      PrefetchHooks Function()
+    >;
+typedef $$ChildProfilesTableCreateCompanionBuilder =
+    ChildProfilesCompanion Function({
+      required String id,
+      required String name,
+      Value<String> avatarKey,
+      Value<bool> isDefault,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+typedef $$ChildProfilesTableUpdateCompanionBuilder =
+    ChildProfilesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> avatarKey,
+      Value<bool> isDefault,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$ChildProfilesTableFilterComposer
+    extends Composer<_$AppDatabase, $ChildProfilesTable> {
+  $$ChildProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarKey => $composableBuilder(
+    column: $table.avatarKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChildProfilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ChildProfilesTable> {
+  $$ChildProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get avatarKey => $composableBuilder(
+    column: $table.avatarKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChildProfilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ChildProfilesTable> {
+  $$ChildProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get avatarKey =>
+      $composableBuilder(column: $table.avatarKey, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$ChildProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ChildProfilesTable,
+          ChildProfile,
+          $$ChildProfilesTableFilterComposer,
+          $$ChildProfilesTableOrderingComposer,
+          $$ChildProfilesTableAnnotationComposer,
+          $$ChildProfilesTableCreateCompanionBuilder,
+          $$ChildProfilesTableUpdateCompanionBuilder,
+          (
+            ChildProfile,
+            BaseReferences<_$AppDatabase, $ChildProfilesTable, ChildProfile>,
+          ),
+          ChildProfile,
+          PrefetchHooks Function()
+        > {
+  $$ChildProfilesTableTableManager(_$AppDatabase db, $ChildProfilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChildProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChildProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChildProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> avatarKey = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ChildProfilesCompanion(
+                id: id,
+                name: name,
+                avatarKey: avatarKey,
+                isDefault: isDefault,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String> avatarKey = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ChildProfilesCompanion.insert(
+                id: id,
+                name: name,
+                avatarKey: avatarKey,
+                isDefault: isDefault,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChildProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ChildProfilesTable,
+      ChildProfile,
+      $$ChildProfilesTableFilterComposer,
+      $$ChildProfilesTableOrderingComposer,
+      $$ChildProfilesTableAnnotationComposer,
+      $$ChildProfilesTableCreateCompanionBuilder,
+      $$ChildProfilesTableUpdateCompanionBuilder,
+      (
+        ChildProfile,
+        BaseReferences<_$AppDatabase, $ChildProfilesTable, ChildProfile>,
+      ),
+      ChildProfile,
+      PrefetchHooks Function()
+    >;
+typedef $$WatchEventsTableCreateCompanionBuilder =
+    WatchEventsCompanion Function({
+      Value<int> id,
+      required String videoId,
+      required String profileId,
+      required String categoryId,
+      required String videoTitle,
+      required DateTime watchedAt,
+      required int watchedMs,
+      Value<bool> completed,
+    });
+typedef $$WatchEventsTableUpdateCompanionBuilder =
+    WatchEventsCompanion Function({
+      Value<int> id,
+      Value<String> videoId,
+      Value<String> profileId,
+      Value<String> categoryId,
+      Value<String> videoTitle,
+      Value<DateTime> watchedAt,
+      Value<int> watchedMs,
+      Value<bool> completed,
+    });
+
+class $$WatchEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $WatchEventsTable> {
+  $$WatchEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get videoId => $composableBuilder(
+    column: $table.videoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get videoTitle => $composableBuilder(
+    column: $table.videoTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get watchedAt => $composableBuilder(
+    column: $table.watchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get watchedMs => $composableBuilder(
+    column: $table.watchedMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get completed => $composableBuilder(
+    column: $table.completed,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WatchEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WatchEventsTable> {
+  $$WatchEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get videoId => $composableBuilder(
+    column: $table.videoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get videoTitle => $composableBuilder(
+    column: $table.videoTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get watchedAt => $composableBuilder(
+    column: $table.watchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get watchedMs => $composableBuilder(
+    column: $table.watchedMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get completed => $composableBuilder(
+    column: $table.completed,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WatchEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WatchEventsTable> {
+  $$WatchEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get videoId =>
+      $composableBuilder(column: $table.videoId, builder: (column) => column);
+
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get videoTitle => $composableBuilder(
+    column: $table.videoTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get watchedAt =>
+      $composableBuilder(column: $table.watchedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get watchedMs =>
+      $composableBuilder(column: $table.watchedMs, builder: (column) => column);
+
+  GeneratedColumn<bool> get completed =>
+      $composableBuilder(column: $table.completed, builder: (column) => column);
+}
+
+class $$WatchEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WatchEventsTable,
+          WatchEvent,
+          $$WatchEventsTableFilterComposer,
+          $$WatchEventsTableOrderingComposer,
+          $$WatchEventsTableAnnotationComposer,
+          $$WatchEventsTableCreateCompanionBuilder,
+          $$WatchEventsTableUpdateCompanionBuilder,
+          (
+            WatchEvent,
+            BaseReferences<_$AppDatabase, $WatchEventsTable, WatchEvent>,
+          ),
+          WatchEvent,
+          PrefetchHooks Function()
+        > {
+  $$WatchEventsTableTableManager(_$AppDatabase db, $WatchEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WatchEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WatchEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WatchEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> videoId = const Value.absent(),
+                Value<String> profileId = const Value.absent(),
+                Value<String> categoryId = const Value.absent(),
+                Value<String> videoTitle = const Value.absent(),
+                Value<DateTime> watchedAt = const Value.absent(),
+                Value<int> watchedMs = const Value.absent(),
+                Value<bool> completed = const Value.absent(),
+              }) => WatchEventsCompanion(
+                id: id,
+                videoId: videoId,
+                profileId: profileId,
+                categoryId: categoryId,
+                videoTitle: videoTitle,
+                watchedAt: watchedAt,
+                watchedMs: watchedMs,
+                completed: completed,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String videoId,
+                required String profileId,
+                required String categoryId,
+                required String videoTitle,
+                required DateTime watchedAt,
+                required int watchedMs,
+                Value<bool> completed = const Value.absent(),
+              }) => WatchEventsCompanion.insert(
+                id: id,
+                videoId: videoId,
+                profileId: profileId,
+                categoryId: categoryId,
+                videoTitle: videoTitle,
+                watchedAt: watchedAt,
+                watchedMs: watchedMs,
+                completed: completed,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WatchEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WatchEventsTable,
+      WatchEvent,
+      $$WatchEventsTableFilterComposer,
+      $$WatchEventsTableOrderingComposer,
+      $$WatchEventsTableAnnotationComposer,
+      $$WatchEventsTableCreateCompanionBuilder,
+      $$WatchEventsTableUpdateCompanionBuilder,
+      (
+        WatchEvent,
+        BaseReferences<_$AppDatabase, $WatchEventsTable, WatchEvent>,
+      ),
+      WatchEvent,
+      PrefetchHooks Function()
+    >;
+typedef $$KidsSessionsTableCreateCompanionBuilder =
+    KidsSessionsCompanion Function({
+      Value<int> id,
+      required String profileId,
+      required DateTime startedAt,
+      required int plannedMinutes,
+      Value<DateTime?> endedAt,
+    });
+typedef $$KidsSessionsTableUpdateCompanionBuilder =
+    KidsSessionsCompanion Function({
+      Value<int> id,
+      Value<String> profileId,
+      Value<DateTime> startedAt,
+      Value<int> plannedMinutes,
+      Value<DateTime?> endedAt,
+    });
+
+class $$KidsSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $KidsSessionsTable> {
+  $$KidsSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get plannedMinutes => $composableBuilder(
+    column: $table.plannedMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$KidsSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $KidsSessionsTable> {
+  $$KidsSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get plannedMinutes => $composableBuilder(
+    column: $table.plannedMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$KidsSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $KidsSessionsTable> {
+  $$KidsSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get plannedMinutes => $composableBuilder(
+    column: $table.plannedMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+}
+
+class $$KidsSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $KidsSessionsTable,
+          KidsSession,
+          $$KidsSessionsTableFilterComposer,
+          $$KidsSessionsTableOrderingComposer,
+          $$KidsSessionsTableAnnotationComposer,
+          $$KidsSessionsTableCreateCompanionBuilder,
+          $$KidsSessionsTableUpdateCompanionBuilder,
+          (
+            KidsSession,
+            BaseReferences<_$AppDatabase, $KidsSessionsTable, KidsSession>,
+          ),
+          KidsSession,
+          PrefetchHooks Function()
+        > {
+  $$KidsSessionsTableTableManager(_$AppDatabase db, $KidsSessionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KidsSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KidsSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KidsSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> profileId = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<int> plannedMinutes = const Value.absent(),
+                Value<DateTime?> endedAt = const Value.absent(),
+              }) => KidsSessionsCompanion(
+                id: id,
+                profileId: profileId,
+                startedAt: startedAt,
+                plannedMinutes: plannedMinutes,
+                endedAt: endedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String profileId,
+                required DateTime startedAt,
+                required int plannedMinutes,
+                Value<DateTime?> endedAt = const Value.absent(),
+              }) => KidsSessionsCompanion.insert(
+                id: id,
+                profileId: profileId,
+                startedAt: startedAt,
+                plannedMinutes: plannedMinutes,
+                endedAt: endedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$KidsSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $KidsSessionsTable,
+      KidsSession,
+      $$KidsSessionsTableFilterComposer,
+      $$KidsSessionsTableOrderingComposer,
+      $$KidsSessionsTableAnnotationComposer,
+      $$KidsSessionsTableCreateCompanionBuilder,
+      $$KidsSessionsTableUpdateCompanionBuilder,
+      (
+        KidsSession,
+        BaseReferences<_$AppDatabase, $KidsSessionsTable, KidsSession>,
+      ),
+      KidsSession,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3808,4 +7472,12 @@ class $AppDatabaseManager {
       $$ParentSettingsTableTableTableManager(_db, _db.parentSettingsTable);
   $$RecommendationMetricsTableTableManager get recommendationMetrics =>
       $$RecommendationMetricsTableTableManager(_db, _db.recommendationMetrics);
+  $$DownloadTasksTableTableManager get downloadTasks =>
+      $$DownloadTasksTableTableManager(_db, _db.downloadTasks);
+  $$ChildProfilesTableTableManager get childProfiles =>
+      $$ChildProfilesTableTableManager(_db, _db.childProfiles);
+  $$WatchEventsTableTableManager get watchEvents =>
+      $$WatchEventsTableTableManager(_db, _db.watchEvents);
+  $$KidsSessionsTableTableManager get kidsSessions =>
+      $$KidsSessionsTableTableManager(_db, _db.kidsSessions);
 }

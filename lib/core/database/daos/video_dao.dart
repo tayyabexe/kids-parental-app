@@ -55,6 +55,9 @@ class VideoDao extends DatabaseAccessor<AppDatabase> with _$VideoDaoMixin {
 
   Future<int> deleteVideo(String id) async {
     await (delete(playbackHistory)..where((p) => p.videoId.equals(id))).go();
+    await (delete(attachedDatabase.downloadTasks)
+          ..where((t) => t.videoId.equals(id)))
+        .go();
     await (delete(recommendationMetrics)..where((r) => r.videoId.equals(id))).go();
     return (delete(videos)..where((v) => v.id.equals(id))).go();
   }
@@ -74,6 +77,7 @@ class VideoDao extends DatabaseAccessor<AppDatabase> with _$VideoDaoMixin {
     required int positionMs,
     required int durationMs,
     required bool completed,
+    String profileId = 'default',
   }) async {
     // 1. Update Video table metrics
     final video = await getVideoById(videoId);
@@ -89,8 +93,9 @@ class VideoDao extends DatabaseAccessor<AppDatabase> with _$VideoDaoMixin {
 
     // 2. Upsert PlaybackHistory
     final historyEntry = PlaybackHistoryCompanion(
-      id: Value('${videoId}_history'),
+      id: Value(historyId(profileId, videoId)),
       videoId: Value(videoId),
+      profileId: Value(profileId),
       positionMs: Value(BigInt.from(positionMs)),
       durationMs: Value(BigInt.from(durationMs)),
       completed: Value(completed),
@@ -111,9 +116,15 @@ class VideoDao extends DatabaseAccessor<AppDatabase> with _$VideoDaoMixin {
     await into(recommendationMetrics).insertOnConflictUpdate(metricCompanion);
   }
 
-  Future<List<PlaybackHistoryData>> getContinueWatchingHistory() =>
+  /// Row id of a profile's progress for a video.
+  static String historyId(String profileId, String videoId) =>
+      '$profileId::$videoId';
+
+  Future<List<PlaybackHistoryData>> getContinueWatchingHistory(
+          {String profileId = 'default'}) =>
       (select(playbackHistory)
-            ..where((p) => p.completed.equals(false))
+            ..where((p) =>
+                p.completed.equals(false) & p.profileId.equals(profileId))
             ..orderBy([(p) => OrderingTerm.desc(p.updatedAt)]))
           .get();
 }
