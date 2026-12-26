@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:kids_cartoon_hub/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/parent_security_service.dart';

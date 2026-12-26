@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:kids_cartoon_hub/ui/material.dart';
 
 /// A child-safe, shoulder-surf-resistant numeric keypad.
 ///

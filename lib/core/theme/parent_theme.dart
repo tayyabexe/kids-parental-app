@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:kids_cartoon_hub/ui/material.dart';
 
 class ParentTheme {
   static const Color primaryColor = Color(0xFF1E3A8A); // Deep Indigo

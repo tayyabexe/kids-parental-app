@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:kids_cartoon_hub/ui/material.dart';
 
 class KidsTheme {
   static const Color primaryColor = Color(0xFFFFB703); // Sunburst Amber / Yellow
