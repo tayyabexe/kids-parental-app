@@ -24,11 +24,31 @@ class AppMark extends StatelessWidget {
 }
 
 class AppMarkPainter extends CustomPainter {
+  AppMarkPainter({this.background = true, this.scale = 1});
+
+  /// Draw the rounded gradient square (false for the adaptive-icon
+  /// foreground layer, whose background is drawn by the launcher).
+  final bool background;
+
+  /// Scales the play triangle and star around the centre.
+  final double scale;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.shortestSide;
-    final rect = Offset.zero & Size.square(s);
-    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(s * 0.28));
+    final full = size.shortestSide;
+    final rect = Offset.zero & Size.square(full);
+    if (background) {
+      final rrect = RRect.fromRectAndRadius(rect, Radius.circular(full * 0.28));
+      _drawBackground(canvas, rect, rrect);
+    }
+    canvas.save();
+    canvas.translate(full * (1 - scale) / 2, full * (1 - scale) / 2);
+    final s = full * scale;
+    _drawGlyph(canvas, s);
+    canvas.restore();
+  }
+
+  void _drawBackground(Canvas canvas, Rect rect, RRect rrect) {
     canvas.drawRRect(
       rrect,
       Paint()
@@ -38,6 +58,9 @@ class AppMarkPainter extends CustomPainter {
           colors: [HubPalette.posterTop, HubPalette.posterBottom],
         ).createShader(rect),
     );
+  }
+
+  void _drawGlyph(Canvas canvas, double s) {
     // Soft play triangle with rounded corners.
     final tri = Path()
       ..moveTo(s * 0.38, s * 0.28)
